@@ -32,6 +32,8 @@
   --text-lede--line-height: 1.6;
 
   --ease-salon: cubic-bezier(0.22, 0.7, 0.12, 1);
+  /* Salida rápida y frenada larga: la del scroll reveal. */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-arch-unveil: arch-unveil 1.5s var(--ease-salon) 0.1s both;
   --animate-settle: settle 1.9s var(--ease-salon) both;
@@ -169,15 +171,31 @@
   }
 
   /*
-   * Aparición al hacer scroll guiada por el propio scroll (sin JavaScript). Mejora progresiva:
-   * los navegadores sin `animation-timeline` muestran el contenido directamente.
+   * Aparición escalonada al hacer scroll (scroll reveal con desenfoque). La activa ScrollReveal:
+   * sin JavaScript no existe `data-reveal-ready` y todo se ve desde el principio.
    */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 65%;
-    }
+  html[data-reveal-ready] .reveal:not(.reveal-done) {
+    transition:
+      opacity 1s var(--ease-reveal),
+      translate 1s var(--ease-reveal),
+      filter 0.9s var(--ease-reveal);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  html[data-reveal-ready] .reveal:not(.is-in) {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 28px;
+  }
+
+  /* Las líneas de puntos de la carta se trazan de izquierda a derecha tras aparecer su fila. */
+  html[data-reveal-ready] .reveal .leader {
+    transform-origin: left;
+    transition:
+      scale 1.2s var(--ease-reveal) calc(var(--reveal-delay, 0s) + 0.35s),
+      border-color 0.3s ease;
+  }
+  html[data-reveal-ready] .reveal:not(.is-in) .leader {
+    scale: 0 1;
   }
 
   /* Apertura del menú móvil (<dialog> nativo). */

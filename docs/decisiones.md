@@ -115,6 +115,15 @@ Formato: `### E-NNN · Título`, con fecha, estado y motivo.
 - **Variable renombrada:** `CONTACT_NOTIFICATION_EMAIL` pasa a llamarse `SALON_NOTIFICATION_EMAIL`, porque ahora también recibe los avisos de citas.
 - **Buzón de pruebas:** `EMAIL_OUTBOX_DIR` guarda los correos en archivos para que las pruebas E2E lean el código. El entorno lo prohíbe en producción.
 
+## Decididas fuera de fase
+
+### E-018 · Scroll reveal escalonado con desenfoque (como lowbitkode.com)
+
+- **Fecha:** 2026-12-07, a petición del propietario.
+- **Qué:** los elementos con la clase `reveal` aparecen al entrar en pantalla: suben 28 px, pasan de transparentes a visibles y de borrosos (6 px) a nítidos, uno tras otro (90 ms entre elementos que entran a la vez). Las líneas de puntos de la carta se trazan de izquierda a derecha. Lo gestiona `ScrollReveal` con `IntersectionObserver`.
+- **Por qué sustituye a la versión anterior:** la anterior usaba `animation-timeline: view()`, que solo animaba un desplazamiento y no funciona en Firefox. La nueva da el mismo efecto en todos los navegadores.
+- **Sin coste de accesibilidad ni de rendimiento:** con «reducir movimiento» o sin JavaScript, todo se ve desde el principio. Lo que ya está en pantalla al cargar no se oculta (sin parpadeos ni efecto en el LCP). Sin dependencias nuevas.
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

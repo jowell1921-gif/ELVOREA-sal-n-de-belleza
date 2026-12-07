@@ -100,6 +100,10 @@ modules/admin/appointments/  Agenda del panel: listado, detalle y cambio de esta
 
 Supabase Auth con contraseña + TOTP. `requireAdmin(permiso)` comprueba en cada página y acción: sesión `aal2`, alta activa en `admin_users` y permiso del rol (`src/modules/admin/access.ts`). Cabeceras `noindex` y `no-store`. Las cuentas se gestionan con `npm run admin:user`. Secciones: resumen (citas de hoy y solicitudes pendientes), agenda de citas, mensajes y cuenta.
 
+## Movimiento (E-018)
+
+Animaciones de entrada en CSS (`motion-*`) y aparición al hacer scroll con `ScrollReveal` (clase `reveal`). Todo respeta `prefers-reduced-motion` y es mejora progresiva.
+
 ## Seguridad
 
 Cabeceras en `next.config.ts`: CSP (orígenes externos: `www.openstreetmap.org` en `frame-src` y `challenges.cloudflare.com` para Turnstile), `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS. Cada integración futura añade únicamente su origen a la CSP. Secretos solo en variables de entorno del servidor (`src/lib/server/env.ts`, validadas con Zod y exigidas en producción).

@@ -4,6 +4,7 @@ import { CookieConsent } from "@/components/consent/cookie-consent";
 
 import { DemoNotice } from "./demo-notice";
 import { FloatingBooking } from "./floating-booking";
+import { ScrollReveal } from "./scroll-reveal";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { SkipLink } from "./skip-link";
@@ -24,6 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <SiteFooter />
       <FloatingBooking />
       <CookieConsent />
+      <ScrollReveal />
     </>
   );
 }
