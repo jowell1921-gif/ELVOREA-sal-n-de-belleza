@@ -117,7 +117,12 @@ export const imageRegistry = {
     ...portrait,
   },
   // Galería (vista previa de la Home; la galería completa llega en la Fase 2)
-  "gallery.01": { file: "gallery/gallery-01", alt: "Melena bob con ondas suaves", ...portrait },
+  "gallery.01": {
+    file: "gallery/gallery-01",
+    alt: "Melena a la altura del hombro con mechas rubias, vista de espaldas",
+    ...portrait,
+    focus: "57% 50%",
+  },
   "gallery.02": {
     file: "gallery/gallery-02",
     alt: "Degradado masculino con barba perfilada",
@@ -125,15 +130,16 @@ export const imageRegistry = {
   },
   "gallery.03": {
     file: "gallery/gallery-03",
-    alt: "Uñas semipermanentes en tono arena",
+    alt: "Cliente con corte clásico peinado de lado y gafas",
     ...square,
   },
   "gallery.04": {
     file: "gallery/gallery-04",
-    alt: "Balayage cobrizo sobre cabello largo",
+    alt: "Lavado con masaje capilar en el lavacabezas",
     ...landscape,
+    focus: "25% 50%",
   },
-  "gallery.05": { file: "gallery/gallery-05", alt: "Recogido bajo para evento", ...portrait },
+  "gallery.05": { file: "gallery/gallery-05", alt: "Trenzas de raíz largas", ...portrait },
   // Galería completa (Fase 2)
   "gallery.06": {
     file: "gallery/gallery-06",
@@ -142,7 +148,7 @@ export const imageRegistry = {
   },
   "gallery.07": {
     file: "gallery/gallery-07",
-    alt: "Trenzas de raíz largas",
+    alt: "Ondas al agua de estilo clásico",
     ...portrait,
   },
   "gallery.08": {
@@ -152,7 +158,7 @@ export const imageRegistry = {
   },
   "gallery.09": {
     file: "gallery/gallery-09",
-    alt: "Melena oscura con mucho brillo tras un tratamiento",
+    alt: "Melena larga, oscura y ondulada, con mucho brillo",
     ...portrait,
   },
   "gallery.10": {

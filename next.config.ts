@@ -41,7 +41,9 @@ const nextConfig: NextConfig = {
   images: {
     // AVIF primero (más ligero) y WebP como alternativa.
     formats: ["image/avif", "image/webp"],
-    qualities: [75, 85],
+    // 90 para las fotografías: los originales ya llegan comprimidos y una segunda compresión
+    // fuerte se nota en pelo y piel. Las otras dos quedan disponibles para usos puntuales.
+    qualities: [75, 85, 90],
   },
   async headers() {
     // El panel nunca se indexa ni se guarda en cachés intermedias (contiene datos personales).

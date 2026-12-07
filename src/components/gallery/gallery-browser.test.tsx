@@ -26,11 +26,12 @@ describe("GalleryBrowser", () => {
 
     expect(screen.getAllByRole("button", { name: /^Ampliar/ })).toHaveLength(entries.length);
 
-    await user.click(screen.getByRole("button", { name: "Uñas" }));
-    const nails = entries.filter((entry) => entry.category === "unas");
-    expect(screen.getAllByRole("button", { name: /^Ampliar/ })).toHaveLength(nails.length);
-    expect(screen.getByRole("button", { name: "Uñas" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(`${nails.length} imágenes de uñas`)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cortes" }));
+    const cuts = entries.filter((entry) => entry.category === "cortes");
+    expect(cuts.length).toBeGreaterThan(1);
+    expect(screen.getAllByRole("button", { name: /^Ampliar/ })).toHaveLength(cuts.length);
+    expect(screen.getByRole("button", { name: "Cortes" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(`${cuts.length} imágenes de cortes`)).toBeInTheDocument();
   });
 
   it("abre la vista ampliada y pasa a la siguiente imagen", async () => {

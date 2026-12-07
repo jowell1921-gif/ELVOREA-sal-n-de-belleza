@@ -57,7 +57,7 @@ _Última actualización: 2026-12-07_
 - **Correo:** sin `RESEND_API_KEY` los correos (también el código de acceso) solo se muestran en la consola. Sin dominio propio, Resend solo entrega a la dirección de la cuenta (E-005).
 - **Borrado automático de mensajes a los 12 meses:** manual por ahora; automático con la tarea programada de la Fase 10 (P-002).
 - **Pausa de Supabase Free:** pendiente (P-001, Fase 10). Con E-011 la web pública no se ve afectada; el contacto y el panel sí.
-- **Imágenes:** 9 de 31 integradas (hero, salón, Beauty Club, 5 portadas de servicio y 1 de galería). El resto muestra el marcador de diseño (`IMAGE_ASSETS.md`, apartado «Estado de entrega»).
+- **Imágenes:** 14 de 31 integradas (hero, salón, Beauty Club, 5 portadas de servicio y 6 piezas de galería; algunas repetidas a la espera de más imágenes). El resto muestra el marcador de diseño (`IMAGE_ASSETS.md`, apartado «Estado de entrega»).
 - **Datos legales del titular:** pendientes en `src/content/legal.ts`. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
 - **Lighthouse:** aún no medido formalmente (Fase 9).
 - **Beauty Club y Beauty Challenge:** páginas «en preparación» (Fases 5–6).

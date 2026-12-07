@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils";
 
 import { ImagePlaceholder } from "./image-placeholder";
 
+/** Calidad de las fotografías del salón (permitida en next.config.ts → images.qualities). */
+export const PHOTO_QUALITY = 90;
+
 export type ImageViewProps = {
   image: ResolvedImage;
   /** Clases del contenedor: tamaño, forma (p. ej. `arch`) y relación de aspecto. */
@@ -43,6 +46,7 @@ export function ImageView({
           fill
           sizes={sizes}
           priority={priority}
+          quality={PHOTO_QUALITY}
           className={cn("object-cover", imageClassName)}
           style={image.focus ? { objectPosition: image.focus } : undefined}
         />

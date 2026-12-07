@@ -12,7 +12,7 @@ El registro técnico (ruta, texto alternativo y dimensiones) está en `src/conte
 
 ## Estado de entrega
 
-Actualizado el 2026-12-07: **9 de 31** imágenes integradas.
+Actualizado el 2026-12-07: **14 de 31** imágenes integradas.
 
 | Archivo                                   | Estado                                                                                                  |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -24,14 +24,19 @@ Actualizado el 2026-12-07: **9 de 31** imágenes integradas.
 | `services/service-coloracion`             | ✅ Entregada                                                                                            |
 | `services/service-tratamientos-capilares` | ✅ Entregada                                                                                            |
 | `services/service-barberia`               | ✅ Entregada (cliente con degradado y barba en lugar de afeitado con navaja)                            |
-| `gallery/gallery-07`                      | ✅ Entregada (trenzas de raíz en lugar de ondas al agua; sigue en «Peinados»)                           |
+| `gallery/gallery-01`                      | ✅ Entregada (mechas rubias en melena al hombro; ahora en «Coloraciones»)                               |
+| `gallery/gallery-02`                      | ✅ Entregada                                                                                            |
+| `gallery/gallery-03`                      | ✅ Entregada (corte clásico masculino en lugar de uñas; ahora en «Cortes»)                              |
+| `gallery/gallery-04`                      | ✅ Entregada (lavado con masaje en lugar de balayage; ahora en «Tratamientos»)                          |
+| `gallery/gallery-05`                      | ✅ Entregada (trenzas de raíz en lugar de recogido; sigue en «Peinados»)                                |
+| `gallery/gallery-09`                      | ✅ Entregada (misma imagen que el hero)                                                                 |
 | Resto                                     | Pendiente: la web muestra el marcador de diseño                                                         |
 
 **Recomendaciones para las siguientes:**
 
 - **Formato vertical.** Las primeras llegaron en 1456×1088 (apaisadas) y la web las recorta a 4:5. Con `focus` en `src/content/images.ts` se elige qué parte se conserva, pero una imagen generada ya en vertical (por ejemplo 1200×1500) aprovecha toda la resolución, sobre todo en el hero.
 - **Sin marcas ajenas.** Evita ropa o productos con logotipos visibles (no se ha usado una imagen con logotipos de Nike). El rótulo ELVOREA sí es correcto.
-- **Una imagen por hueco.** Si dos archivos son la misma escena, solo se usa uno.
+- **Una imagen por hueco.** Las piezas de galería 01–03 y 09 repiten, a petición del propietario, imágenes de las portadas de servicio y del hero. Conviene sustituirlas por escenas propias cuando lleguen más imágenes (sobre todo uñas y coloración).
 
 ## Dirección artística común
 

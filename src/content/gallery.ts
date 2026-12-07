@@ -32,17 +32,17 @@ const galleryItemSchema = z.object({
 export type GalleryItem = z.infer<typeof galleryItemSchema>;
 
 export const galleryItems = z.array(galleryItemSchema).parse([
-  { imageKey: "gallery.01", category: "cortes", caption: "Bob con ondas suaves y nuca limpia" },
-  { imageKey: "gallery.02", category: "cortes", caption: "Degradado bajo con barba perfilada" },
-  { imageKey: "gallery.03", category: "unas", caption: "Semipermanente en tono arena" },
   {
-    imageKey: "gallery.04",
+    imageKey: "gallery.01",
     category: "coloraciones",
-    caption: "Balayage cobrizo sobre melena larga",
+    caption: "Mechas rubias sobre melena al hombro",
   },
-  { imageKey: "gallery.05", category: "peinados", caption: "Recogido bajo para invitada de boda" },
+  { imageKey: "gallery.02", category: "cortes", caption: "Degradado bajo con barba perfilada" },
+  { imageKey: "gallery.03", category: "cortes", caption: "Corte clásico con raya al lado" },
+  { imageKey: "gallery.04", category: "tratamientos", caption: "Lavado con masaje capilar" },
+  { imageKey: "gallery.05", category: "peinados", caption: "Trenzas de raíz largas" },
   { imageKey: "gallery.06", category: "coloraciones", caption: "Rubio frío con raíz difuminada" },
-  { imageKey: "gallery.07", category: "peinados", caption: "Trenzas de raíz largas" },
+  { imageKey: "gallery.07", category: "peinados", caption: "Ondas al agua para evento de noche" },
   { imageKey: "gallery.08", category: "unas", caption: "Manicura francesa en almendra corta" },
   {
     imageKey: "gallery.09",
