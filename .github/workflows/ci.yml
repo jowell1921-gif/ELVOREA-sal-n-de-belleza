@@ -1,0 +1,91 @@
+name: CI
+
+# Comprueba cada subida a main y cada pull request: tipos, lint, formato, pruebas unitarias, de base
+# de datos, compilación y pruebas de navegador. No despliega nada ni usa credenciales reales: base de
+# datos efímera y claves de prueba oficiales de Cloudflare Turnstile.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_PUBLIC_SITE_URL: http://localhost:3200
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+  TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+  IP_HASH_SECRET: ci-ip-hash-secret-0123456789abcdef0123
+  DATABASE_URL: postgresql://elvorea:elvorea_ci_password@localhost:5432/elvorea_test
+  DIRECT_URL: postgresql://elvorea:elvorea_ci_password@localhost:5432/elvorea_test
+  DATABASE_URL_TEST: postgresql://elvorea:elvorea_ci_password@localhost:5432/elvorea_test
+
+jobs:
+  quality:
+    name: Calidad, pruebas y compilación
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: elvorea
+          POSTGRES_PASSWORD: elvorea_ci_password
+          POSTGRES_DB: elvorea_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U elvorea -d elvorea_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run test:db
+      - run: npm run build
+
+  e2e:
+    name: Pruebas de navegador
+    runs-on: ubuntu-latest
+    needs: [quality]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: elvorea
+          POSTGRES_PASSWORD: elvorea_ci_password
+          POSTGRES_DB: elvorea_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U elvorea -d elvorea_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

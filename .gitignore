@@ -1,0 +1,67 @@
+# Dependencias
+node_modules/
+
+# Compilación
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Pruebas
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Variables de entorno (se permite únicamente la plantilla)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Cachés y temporales
+.cache/
+.eslintcache
+.turbo/
+tmp/
+*.tmp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE y configuración personal
+.vscode/
+.idea/
+*.swp
+
+# Despliegue local
+.vercel/
+
+# Datos locales de Docker
+docker-data/
+
+# Imágenes originales de gran tamaño (se versionan solo las optimizadas de public/)
+assets-originals/
+
+# Instrucciones internas de trabajo (no forman parte del producto)
+CLAUDE.md
+AGENTS.md
+.claude/
+
+# Cliente de Prisma generado (se crea con npm run db:generate)
+src/generated/
+
+# Copias de seguridad de la base de datos (contienen datos personales: nunca a Git)
+backups/
+*.dump
+
+# Capturas y registros del navegador automatizado (revisión visual)
+.playwright-mcp/

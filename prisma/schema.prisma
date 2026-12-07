@@ -1,0 +1,438 @@
+// Esquema de datos de ELVOREA (modelo aprobado en la Fase 0, docs/fase-0-auditoria.md §4).
+//
+// Convenciones
+//  - Identificadores UUID; instantes con zona horaria (timestamptz), siempre en UTC.
+//  - Horarios semanales en minutos desde medianoche, en la zona del salón (SalonSettings.timezone).
+//  - Días de la semana ISO: 1 = lunes … 7 = domingo.
+//  - Dinero en céntimos (enteros): sin errores de redondeo.
+//  - Tablas en snake_case y plural (@@map); campos en camelCase.
+//  - RGPD: solo los datos necesarios. La IP nunca se guarda en claro, solo su huella (HMAC).
+//
+// Integridad que Prisma no expresa (restricción anti-solapamiento de citas, CHECK de formatos y
+// rangos) y seguridad (RLS sin políticas, sin permisos para la API pública de Supabase): en la
+// migración «constraints_and_security».
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enumeraciones ─────────────────────────────
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+/// Origen de la cita: la web pública o el panel (cita tomada por teléfono o en el salón).
+enum AppointmentSource {
+  WEB
+  ADMIN
+}
+
+enum MembershipTierCode {
+  ESSENTIAL
+  PREMIUM
+  VIP
+}
+
+/// Solo los beneficios APPROVED se muestran al público: nada se presenta como aprobado sin estarlo.
+enum BenefitStatus {
+  DRAFT
+  APPROVED
+}
+
+/// OWNER: todo, incluida la gestión del equipo y la configuración. STAFF: agenda y mensajes.
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+/// Coincide con `contactTopics` (src/modules/contact/contact-schema.ts).
+enum ContactTopic {
+  servicios
+  citas
+  beauty_club @map("beauty-club")
+  otro
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  ANSWERED
+  ARCHIVED
+}
+
+enum ConsentPurpose {
+  CONTACT_REQUEST
+  BOOKING
+}
+
+// ───────────────────────────── Establecimiento ─────────────────────────────
+
+/// Configuración general (una sola fila, id = 1). Los datos legales null = pendientes.
+model SalonSettings {
+  id                  Int      @id @default(1)
+  name                String
+  timezone            String   @default("Europe/Madrid")
+  street              String
+  postalCode          String
+  city                String
+  region              String
+  country             String
+  phone               String
+  whatsapp            String
+  email               String
+  latitude            Float
+  longitude           Float
+  /// Antelación mínima para reservar online (minutos).
+  bookingLeadMinutes  Int      @default(120)
+  /// Hasta cuántos días en el futuro se puede reservar.
+  bookingHorizonDays  Int      @default(60)
+  /// Intervalo entre las horas de inicio que se ofrecen (minutos).
+  slotIntervalMinutes Int      @default(15)
+  cancellationPolicy  String?
+  legalHolderName     String?
+  legalTaxId          String?
+  legalPostalAddress  String?
+  legalEmail          String?
+  updatedAt           DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("salon_settings")
+}
+
+/// Horario comercial semanal. Varios tramos por día = jornada partida; sin tramos = cerrado.
+model BusinessHours {
+  id       String @id @default(uuid()) @db.Uuid
+  weekday  Int
+  opensAt  Int
+  closesAt Int
+
+  @@unique([weekday, opensAt])
+  @@map("business_hours")
+}
+
+/// Días de cierre excepcionales (festivos, vacaciones del salón).
+model ClosureDay {
+  id     String   @id @default(uuid()) @db.Uuid
+  date   DateTime @unique @db.Date
+  reason String?
+
+  @@map("closure_days")
+}
+
+// ───────────────────────────── Catálogo ─────────────────────────────
+
+model ServiceCategory {
+  id          String    @id @default(uuid()) @db.Uuid
+  slug        String    @unique
+  name        String
+  description String
+  imageKey    String
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  services    Service[]
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@map("service_categories")
+}
+
+model Service {
+  id              String                @id @default(uuid()) @db.Uuid
+  slug            String                @unique
+  categoryId      String                @db.Uuid
+  category        ServiceCategory       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name            String
+  description     String
+  durationMinutes Int
+  /// Tiempo de preparación o limpieza tras el servicio (bloquea la agenda, no se cobra).
+  bufferMinutes   Int                   @default(0)
+  priceCents      Int
+  /// true = precio orientativo «desde».
+  priceFrom       Boolean               @default(false)
+  featured        Boolean               @default(false)
+  active          Boolean               @default(true)
+  sortOrder       Int                   @default(0)
+  professionals   ProfessionalService[]
+  appointments    Appointment[]
+  createdAt       DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime              @updatedAt @db.Timestamptz(3)
+
+  @@index([categoryId])
+  @@map("services")
+}
+
+// ───────────────────────────── Equipo ─────────────────────────────
+
+model Professional {
+  id                String                 @id @default(uuid()) @db.Uuid
+  slug              String                 @unique
+  name              String
+  specialty         String
+  bio               String
+  yearsOfExperience Int
+  imageKey          String
+  active            Boolean                @default(true)
+  sortOrder         Int                    @default(0)
+  services          ProfessionalService[]
+  schedules         ProfessionalSchedule[]
+  timeOff           TimeOff[]
+  appointments      Appointment[]
+  adminUser         AdminUser?
+  createdAt         DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @db.Timestamptz(3)
+
+  @@map("professionals")
+}
+
+/// Qué servicios realiza cada profesional.
+model ProfessionalService {
+  professionalId String       @db.Uuid
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  serviceId      String       @db.Uuid
+  service        Service      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([professionalId, serviceId])
+  @@index([serviceId])
+  @@map("professional_services")
+}
+
+/// Horario semanal de trabajo de cada profesional (dentro del horario comercial).
+model ProfessionalSchedule {
+  id             String       @id @default(uuid()) @db.Uuid
+  professionalId String       @db.Uuid
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  weekday        Int
+  startsAt       Int
+  endsAt         Int
+
+  @@unique([professionalId, weekday, startsAt])
+  @@map("professional_schedules")
+}
+
+/// Ausencias puntuales de un profesional (vacaciones, formación, médico…).
+model TimeOff {
+  id             String       @id @default(uuid()) @db.Uuid
+  professionalId String       @db.Uuid
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  startsAt       DateTime     @db.Timestamptz(3)
+  endsAt         DateTime     @db.Timestamptz(3)
+  reason         String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([professionalId, startsAt])
+  @@map("time_off")
+}
+
+// ───────────────────────────── Clientes y citas ─────────────────────────────
+
+model Customer {
+  id           String          @id @default(uuid()) @db.Uuid
+  firstName    String
+  lastName     String
+  /// Normalizado (minúsculas, sin espacios). Identidad del cliente (E-004).
+  email        String          @unique
+  phone        String
+  birthDate    DateTime?       @db.Date
+  /// Supresión RGPD: los datos personales se borran y las citas se conservan para estadísticas.
+  anonymizedAt DateTime?       @db.Timestamptz(3)
+  appointments Appointment[]
+  consents     ConsentRecord[]
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@map("customers")
+}
+
+model Appointment {
+  id              String                    @id @default(uuid()) @db.Uuid
+  customerId      String                    @db.Uuid
+  customer        Customer                  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  professionalId  String                    @db.Uuid
+  professional    Professional              @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  serviceId       String                    @db.Uuid
+  service         Service                   @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  startsAt        DateTime                  @db.Timestamptz(3)
+  /// Fin del bloqueo en la agenda (duración + tiempo de preparación).
+  endsAt          DateTime                  @db.Timestamptz(3)
+  status          AppointmentStatus         @default(PENDING)
+  source          AppointmentSource         @default(WEB)
+  /// Instantánea del servicio al reservar: si el catálogo cambia, el historial no se reescribe.
+  serviceName     String
+  priceCents      Int
+  priceFrom       Boolean
+  durationMinutes Int
+  notes           String?
+  /// Evita citas duplicadas por un doble envío del mismo formulario.
+  idempotencyKey  String                    @unique
+  statusChanges   AppointmentStatusChange[]
+  createdAt       DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                  @updatedAt @db.Timestamptz(3)
+
+  @@index([professionalId, startsAt])
+  @@index([customerId, startsAt])
+  @@index([startsAt])
+  @@map("appointments")
+}
+
+/// Trazabilidad: quién cambió el estado de cada cita y cuándo.
+model AppointmentStatusChange {
+  id            String             @id @default(uuid()) @db.Uuid
+  appointmentId String             @db.Uuid
+  appointment   Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  fromStatus    AppointmentStatus?
+  toStatus      AppointmentStatus
+  /// null = el propio cliente o el sistema.
+  adminUserId   String?            @db.Uuid
+  adminUser     AdminUser?         @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  note          String?
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([appointmentId, createdAt])
+  @@map("appointment_status_changes")
+}
+
+// ───────────────────────────── Acceso de clientes (E-016) ─────────────────────────────
+// Sin contraseña: la persona demuestra que el correo es suyo con un código de un solo uso. La
+// sesión se vincula al CORREO verificado (no a un cliente): quien reserva por primera vez aún no
+// tiene ficha, que se crea con su primera cita.
+
+/// Código de acceso enviado por correo. Solo se guarda su huella (HMAC): nunca el código.
+model CustomerLoginCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// Normalizado (minúsculas, sin espacios).
+  email      String
+  codeHash   String
+  expiresAt  DateTime  @db.Timestamptz(3)
+  /// Intentos fallidos con este código; al llegar al máximo deja de valer.
+  attempts   Int       @default(0)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([email, createdAt])
+  @@map("customer_login_codes")
+}
+
+/// Sesión de cliente. La cookie lleva un token aleatorio; aquí solo se guarda su SHA-256.
+model CustomerSession {
+  id         String   @id @default(uuid()) @db.Uuid
+  tokenHash  String   @unique
+  email      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([email])
+  @@map("customer_sessions")
+}
+
+// ───────────────────────────── Beauty Club (Fase 5) ─────────────────────────────
+
+/// Configuración del programa (una sola fila, id = 1).
+model MembershipProgram {
+  id           Int      @id @default(1)
+  /// Ventana móvil en la que se cuentan las visitas completadas (continuidad).
+  windowMonths Int      @default(12)
+  active       Boolean  @default(true)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("membership_program")
+}
+
+model MembershipTier {
+  code        MembershipTierCode @id
+  name        String
+  description String
+  /// Visitas completadas dentro de la ventana necesarias para alcanzar el nivel.
+  minVisits   Int
+  sortOrder   Int
+  benefits    Benefit[]
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@map("membership_tiers")
+}
+
+model Benefit {
+  id          String             @id @default(uuid()) @db.Uuid
+  tierCode    MembershipTierCode
+  tier        MembershipTier     @relation(fields: [tierCode], references: [code], onDelete: Cascade)
+  title       String
+  description String
+  status      BenefitStatus      @default(DRAFT)
+  sortOrder   Int                @default(0)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([tierCode, status])
+  @@map("benefits")
+}
+
+// ───────────────────────────── Panel ─────────────────────────────
+
+/// Personas con acceso al panel. `id` = id del usuario en Supabase Auth (identifica); los permisos
+/// viven aquí (autoriza), nunca en el token.
+model AdminUser {
+  id             String                    @id @db.Uuid
+  email          String                    @unique
+  role           AdminRole                 @default(STAFF)
+  active         Boolean                   @default(true)
+  /// Si la persona también es profesional del salón (para ver su propia agenda).
+  professionalId String?                   @unique @db.Uuid
+  professional   Professional?             @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  statusChanges  AppointmentStatusChange[]
+  contactUpdates ContactMessage[]
+  createdAt      DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                  @updatedAt @db.Timestamptz(3)
+
+  @@map("admin_users")
+}
+
+// ───────────────────────────── Contacto y consentimiento ─────────────────────────────
+
+model ContactMessage {
+  id          String          @id @default(uuid()) @db.Uuid
+  name        String
+  email       String
+  phone       String?
+  topic       ContactTopic
+  message     String
+  status      ContactStatus   @default(NEW)
+  /// Huella (SHA-256) de correo + mensaje para descartar envíos idénticos repetidos.
+  dedupeKey   String
+  notifiedAt  DateTime?       @db.Timestamptz(3)
+  /// Última persona del panel que cambió el estado.
+  updatedById String?         @db.Uuid
+  updatedBy   AdminUser?      @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  consents    ConsentRecord[]
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([dedupeKey, createdAt])
+  @@index([status, createdAt])
+  @@map("contact_messages")
+}
+
+/// Prueba del consentimiento (RGPD art. 7.1): qué versión de la política se aceptó y cuándo.
+model ConsentRecord {
+  id               String          @id @default(uuid()) @db.Uuid
+  purpose          ConsentPurpose
+  policyVersion    String
+  ipHash           String?
+  contactMessageId String?         @db.Uuid
+  contactMessage   ContactMessage? @relation(fields: [contactMessageId], references: [id], onDelete: Cascade)
+  customerId       String?         @db.Uuid
+  customer         Customer?       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([contactMessageId])
+  @@index([customerId])
+  @@map("consent_records")
+}

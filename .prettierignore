@@ -1,0 +1,10 @@
+.next
+node_modules
+coverage
+package-lock.json
+next-env.d.ts
+playwright-report
+test-results
+src/generated
+CLAUDE.md
+docs/fase-0-auditoria.md

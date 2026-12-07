@@ -1,0 +1,29 @@
+import type { ReactNode } from "react";
+
+import { CookieConsent } from "@/components/consent/cookie-consent";
+
+import { DemoNotice } from "./demo-notice";
+import { FloatingBooking } from "./floating-booking";
+import { SiteFooter } from "./site-footer";
+import { SiteHeader } from "./site-header";
+import { SkipLink } from "./skip-link";
+
+/**
+ * Estructura de la web pública: aviso de demo, cabecera, contenido, pie, reserva flotante y banner
+ * de cookies. La usan el layout de `(site)` y la página 404 (que vive fuera de ese grupo).
+ */
+export function SiteShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <SkipLink />
+      <DemoNotice />
+      <SiteHeader />
+      <main id="contenido" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
+      <SiteFooter />
+      <FloatingBooking />
+      <CookieConsent />
+    </>
+  );
+}

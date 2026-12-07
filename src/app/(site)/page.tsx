@@ -1,0 +1,31 @@
+import { AdvisorTeaser } from "@/components/home/advisor-teaser";
+import { BeautyClubTeaser } from "@/components/home/beauty-club-teaser";
+import { FeaturedServices } from "@/components/home/featured-services";
+import { FinalCta } from "@/components/home/final-cta";
+import { GalleryPreview } from "@/components/home/gallery-preview";
+import { Hero } from "@/components/home/hero";
+import { SalonIntro } from "@/components/home/salon-intro";
+import { TeamPreview } from "@/components/home/team-preview";
+import { Testimonials } from "@/components/home/testimonials";
+import { VisitUs } from "@/components/home/visit-us";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBeautySalonJsonLd } from "@/lib/structured-data";
+
+/** Home: página estática generada en la compilación (Server Components, sin datos dinámicos). */
+export default function HomePage() {
+  return (
+    <>
+      <JsonLd data={buildBeautySalonJsonLd()} />
+      <Hero />
+      <SalonIntro />
+      <FeaturedServices />
+      <TeamPreview />
+      <GalleryPreview />
+      <BeautyClubTeaser />
+      <AdvisorTeaser />
+      <Testimonials />
+      <VisitUs />
+      <FinalCta />
+    </>
+  );
+}
