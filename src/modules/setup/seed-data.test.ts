@@ -28,3 +28,19 @@ describe("datos iniciales de la base de datos", () => {
     expect(data.services.every((service) => categorySlugs.has(service.categorySlug))).toBe(true);
   });
 });
+
+describe("datos de partida del Beauty Club (E-019)", () => {
+  it("umbrales 1, 4 y 8 en orden y todos los beneficios en borrador", () => {
+    const { club } = buildSeedData();
+    expect(club.tiers.map((tier) => [tier.code, tier.minVisits])).toEqual([
+      ["ESSENTIAL", 1],
+      ["PREMIUM", 4],
+      ["VIP", 8],
+    ]);
+    expect(club.windowMonths).toBe(12);
+    expect(club.benefits.every((benefit) => benefit.status === "DRAFT")).toBe(true);
+    expect(new Set(club.benefits.map((benefit) => benefit.tierCode))).toEqual(
+      new Set(["ESSENTIAL", "PREMIUM", "VIP"]),
+    );
+  });
+});

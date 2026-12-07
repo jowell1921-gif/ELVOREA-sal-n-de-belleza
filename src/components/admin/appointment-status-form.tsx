@@ -12,7 +12,7 @@ import {
   type AppointmentStatusValue,
 } from "@/modules/booking/appointment-status";
 
-import { FormMessage } from "./auth-card";
+import { FormMessage } from "@/components/ui/form-message";
 
 /**
  * Cambios de estado permitidos para la cita (los calcula el servidor). Cada botón envía su estado;

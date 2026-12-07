@@ -10,8 +10,8 @@ import {
   type ContactStatusValue,
 } from "@/modules/admin/messages/message-admin-schemas";
 
-import { FormMessage } from "./auth-card";
-import { SubmitButton } from "./submit-button";
+import { FormMessage } from "@/components/ui/form-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function MessageStatusForm({ id, status }: { id: string; status: ContactStatusValue }) {
   const [state, action, pending] = useActionState(updateMessageStatusAction, null);

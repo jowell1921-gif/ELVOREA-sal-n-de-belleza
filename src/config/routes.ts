@@ -52,7 +52,7 @@ export const routes = {
   club: {
     href: "/beauty-club",
     label: "Beauty Club",
-    ready: false,
+    ready: true,
     phase: 5,
     summary: "El programa de membresía por niveles: Essential, Premium y VIP.",
   },

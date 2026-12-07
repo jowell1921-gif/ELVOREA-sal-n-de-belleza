@@ -5,8 +5,8 @@ import { useActionState } from "react";
 import { controlClass } from "@/components/ui/form-field";
 import { deleteMessageAction } from "@/modules/admin/messages/message-actions";
 
-import { FormMessage } from "./auth-card";
-import { SubmitButton } from "./submit-button";
+import { FormMessage } from "@/components/ui/form-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /**
  * Supresión definitiva de un mensaje (derecho de supresión, RGPD art. 17). Se confirma escribiendo

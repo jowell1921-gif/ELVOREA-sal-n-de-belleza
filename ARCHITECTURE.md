@@ -96,9 +96,22 @@ modules/admin/appointments/  Agenda del panel: listado, detalle y cambio de esta
 
 **Catálogo:** la interfaz muestra el de `src/content/` (estático, E-011); el servidor valida contra la base de datos, que el seed mantiene igual.
 
+## Beauty Club y «Mi cuenta» (Fase 5, E-019)
+
+```
+content/club.ts             Niveles y beneficios DE PARTIDA (solo para el seed y la Home)
+modules/club/membership.ts  Cálculo puro del nivel: ventana móvil, siguiente nivel, progreso, fecha de revisión
+modules/club/tier-change.ts ¿Esta visita completada sube de nivel? (correo de subida)
+modules/club/club-repository.ts / server.ts   Programa, niveles, beneficios y visitas completadas
+modules/account/            Repositorio, Server Actions y sesión de «Mi cuenta»
+modules/admin/club/         Esquemas y Server Actions del panel del club (permiso club:manage)
+```
+
+El nivel nunca se guarda: se calcula en cada consulta a partir de las citas COMPLETED (solo las marca el salón), así el navegador no puede alterarlo. Las acciones de «Mi cuenta» leen el correo de la sesión verificada (cookie `elvorea_session`), nunca del formulario. `/beauty-club` se regenera con `revalidatePath` al guardar en el panel.
+
 ## Panel (`/admin`, E-014)
 
-Supabase Auth con contraseña + TOTP. `requireAdmin(permiso)` comprueba en cada página y acción: sesión `aal2`, alta activa en `admin_users` y permiso del rol (`src/modules/admin/access.ts`). Cabeceras `noindex` y `no-store`. Las cuentas se gestionan con `npm run admin:user`. Secciones: resumen (citas de hoy y solicitudes pendientes), agenda de citas, mensajes y cuenta.
+Supabase Auth con contraseña + TOTP. `requireAdmin(permiso)` comprueba en cada página y acción: sesión `aal2`, alta activa en `admin_users` y permiso del rol (`src/modules/admin/access.ts`). Cabeceras `noindex` y `no-store`. Las cuentas se gestionan con `npm run admin:user`. Secciones: resumen (citas de hoy y solicitudes pendientes), agenda de citas, mensajes, Beauty Club (solo propietario) y cuenta. La navegación oculta lo que el rol no puede usar.
 
 ## Movimiento (E-018)
 

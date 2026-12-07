@@ -6,8 +6,8 @@ import { salon } from "./salon";
 
 /**
  * Textos legales propios. Describen lo que la web hace DE VERDAD en su estado actual (contacto desde
- * la Fase 3, reservas con acceso por código desde la Fase 4) y se actualizarán antes de activar el
- * área «Mi cuenta» del Beauty Club (Fase 5) o el asistente (Fase 7). Recomendado: revisión por un profesional antes de
+ * la Fase 3, reservas con acceso por código desde la Fase 4, «Mi cuenta» y Beauty Club desde la
+ * Fase 5) y se actualizarán antes de activar el asistente (Fase 7). Recomendado: revisión profesional antes de
  * usarlos en un negocio real.
  */
 
@@ -91,19 +91,21 @@ const privacy: LegalSection[] = [
         list: [
           "Formulario de contacto: nombre, correo electrónico, teléfono (opcional), motivo y mensaje, para responder a tu consulta. Se guarda también la versión de esta política que aceptaste, la fecha y una huella cifrada e irreversible de tu dirección IP, como prueba del consentimiento y para frenar el envío masivo de mensajes.",
           "Reservas: nombre, apellidos, correo electrónico, teléfono y observaciones (opcionales), junto con la cita (servicio, profesional, fecha y hora) y su historial de estados, para gestionarla y avisarte por correo de su recepción, confirmación o cancelación. Se guarda también la versión de esta política que aceptaste, la fecha y la huella cifrada de tu IP. No escribas datos de salud en las observaciones.",
-          `Acceso con código: para confirmar que el correo es tuyo te enviamos un código de 6 cifras. Solo se guarda una huella cifrada del código, que caduca a los 10 minutos. Al verificarlo se abre una sesión en tu navegador (cookie técnica «${CUSTOMER_SESSION_COOKIE}», 30 días) para no pedirte el código en cada reserva.`,
+          `Acceso con código: para confirmar que el correo es tuyo te enviamos un código de 6 cifras. Solo se guarda una huella cifrada del código, que caduca a los 10 minutos. Al verificarlo se abre una sesión en tu navegador (cookie técnica «${CUSTOMER_SESSION_COOKIE}», 30 días) para no pedirte el código en cada reserva ni al entrar en «Mi cuenta».`,
+          "«Mi cuenta»: con tu sesión puedes ver tus citas y tu historial de visitas, anular citas, corregir tu nombre, apellidos y teléfono, y eliminar tu cuenta. La fecha de nacimiento es opcional y solo se usa para el detalle de cumpleaños del Beauty Club.",
+          "Beauty Club: solo si te unes de forma expresa desde «Mi cuenta». Tu nivel se calcula con tus visitas completadas en la ventana del programa (por defecto, 12 meses) y no se guarda: se recalcula cada vez. Se registra la fecha en que te uniste, la versión de esta política y la huella cifrada de tu IP. Puedes salir cuando quieras. Cuando una visita te hace subir de nivel, te avisamos por correo.",
           `Tu decisión sobre las cookies se guarda en tu navegador, en la cookie técnica «${CONSENT_COOKIE}» (ver la política de cookies).`,
           "Si cargas el mapa de la página de contacto, tu navegador se conecta a OpenStreetMap, que recibe tu dirección IP. Solo ocurre si lo permites.",
           "El servidor que aloja la web puede registrar de forma técnica las peticiones (dirección IP, fecha, página) para su funcionamiento y seguridad.",
         ],
       },
-      "El área «Mi cuenta» del Beauty Club y el asistente virtual todavía no están activos. Antes de activarlos, esta política se ampliará con la finalidad, la base jurídica, el plazo de conservación y los proveedores de cada tratamiento.",
+      "El asistente virtual todavía no está activo. Antes de activarlo, esta política se ampliará con la finalidad, la base jurídica, el plazo de conservación y los proveedores de ese tratamiento.",
     ],
   },
   {
     heading: "Base jurídica",
     blocks: [
-      "Los mensajes de contacto y las solicitudes de cita se tratan con tu consentimiento (art. 6.1.a RGPD), que das al enviar el formulario y puedes retirar en cualquier momento. El mapa de OpenStreetMap también se carga con tu consentimiento, que puedes retirar desde «Configurar cookies». La verificación anti-spam y los registros técnicos del alojamiento se basan en el interés legítimo en mantener la web disponible y segura (art. 6.1.f RGPD).",
+      "Los mensajes de contacto, las solicitudes de cita y la participación en el Beauty Club se tratan con tu consentimiento (art. 6.1.a RGPD), que das al enviar el formulario y puedes retirar en cualquier momento. El mapa de OpenStreetMap también se carga con tu consentimiento, que puedes retirar desde «Configurar cookies». La verificación anti-spam y los registros técnicos del alojamiento se basan en el interés legítimo en mantener la web disponible y segura (art. 6.1.f RGPD).",
     ],
   },
   {
@@ -111,6 +113,7 @@ const privacy: LegalSection[] = [
     blocks: [
       "Los mensajes de contacto se conservan el tiempo necesario para atender la consulta y, como máximo, 12 meses desde su recepción; después se suprimen. Si retiras tu consentimiento o pides la supresión, se borran antes.",
       "Los datos de las reservas se conservan mientras tengas citas activas y, como máximo, 12 meses desde tu última cita; después se suprimen o se anonimizan (se conserva la cita sin ningún dato que te identifique, solo con fines estadísticos). Los códigos de acceso caducan a los 10 minutos y las sesiones, a los 30 días.",
+      "Si eliminas tu cuenta desde «Mi cuenta», anulamos tus próximas citas, borramos al momento tus datos personales y tus consentimientos, y cerramos todas tus sesiones. Las citas pasadas se conservan anonimizadas. Si sales del Beauty Club, dejamos de calcular tu nivel; tus citas siguen su plazo normal.",
     ],
   },
   {
@@ -132,7 +135,7 @@ const privacy: LegalSection[] = [
   {
     heading: "Tus derechos",
     blocks: [
-      `Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a ${email}. Responderemos en el plazo de un mes. Si consideras que tus datos no se tratan correctamente, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).`,
+      `Puedes consultar y corregir tus datos y eliminar tu cuenta directamente desde «Mi cuenta». También puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a ${email}. Responderemos en el plazo de un mes. Si consideras que tus datos no se tratan correctamente, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).`,
     ],
   },
 ];

@@ -1,8 +1,10 @@
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNavigation, routes } from "@/config/routes";
+import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
 
 import { MobileMenu } from "./mobile-menu";
 
@@ -31,6 +33,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href={ACCOUNT_PATH}
+            className="text-ink/85 hover:text-ink hidden items-center gap-2 rounded-full px-3 py-2 text-[0.9375rem] transition-colors sm:inline-flex"
+          >
+            <UserRound aria-hidden="true" className="size-4.5" strokeWidth={1.6} />
+            Mi cuenta
+          </Link>
           <ButtonLink href={routes.booking.href} size="sm" className="hidden sm:inline-flex">
             {routes.booking.label}
           </ButtonLink>

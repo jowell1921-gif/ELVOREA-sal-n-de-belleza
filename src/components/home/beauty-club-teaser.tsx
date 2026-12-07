@@ -3,29 +3,13 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { SalonImage } from "@/components/media/salon-image";
 import { ButtonLink } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { clubTiers as tiers } from "@/content/club";
 
 /**
  * Presentación del Beauty Club. Los niveles sí son una secuencia (se avanza de uno a otro), por eso
- * se numeran. Sin cifras de visitas ni descuentos: los umbrales y beneficios concretos serán
- * configurables desde administración (Fase 5) y no se inventan aquí.
+ * se numeran. Sin cifras ni beneficios concretos: esos están en /beauty-club, con los datos
+ * configurados en el panel (E-019).
  */
-const tiers = [
-  {
-    name: "Essential",
-    description:
-      "Desde tu primera visita. Novedades del salón, promociones para miembros y un detalle en tu cumpleaños.",
-  },
-  {
-    name: "Premium",
-    description:
-      "Al alcanzar las visitas necesarias. Acceso anticipado a promociones y ventajas en tratamientos seleccionados.",
-  },
-  {
-    name: "VIP",
-    description:
-      "Para quien vuelve con constancia. Atención preferente, experiencias exclusivas e invitaciones a eventos del salón.",
-  },
-];
 
 export function BeautyClubTeaser() {
   return (

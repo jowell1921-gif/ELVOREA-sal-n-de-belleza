@@ -9,6 +9,11 @@ import { getMailer } from "@/lib/server/services";
 import { canTransition, notifiesCustomer } from "@/modules/booking/appointment-status";
 import { buildBookingStatusEmail } from "@/modules/booking/booking-email";
 import { toBookingSummary } from "@/modules/booking/booking-summary";
+import { siteUrl } from "@/lib/env";
+import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
+import { buildTierUpEmail } from "@/modules/club/club-email";
+import { getCustomerMembership } from "@/modules/club/server";
+import { tierReachedByVisit } from "@/modules/club/tier-change";
 
 import type { FormActionState } from "../auth-schemas";
 import { requireAdmin } from "../guard";
@@ -66,6 +71,35 @@ export async function changeAppointmentStatusAction(
     } catch (error) {
       reportError(error, { step: "admin.appointmentEmail", appointmentId: id });
       message = "Estado actualizado, pero el correo al cliente no se ha podido enviar.";
+    }
+  }
+
+  // Beauty Club: si esta visita completada hace subir de nivel a un miembro, se le avisa (E-019).
+  if (
+    status === "COMPLETED" &&
+    appointment.customer.clubJoinedAt &&
+    !appointment.customer.anonymizedAt
+  ) {
+    try {
+      const now = new Date();
+      const club = await getCustomerMembership(appointment.customer.id, now);
+      const reached =
+        club && club.program.active
+          ? tierReachedByVisit(club.program, club.visits, appointment.startsAt, now)
+          : null;
+      if (reached) {
+        await getMailer().send({
+          to: appointment.customer.email,
+          ...buildTierUpEmail(
+            appointment.customer.firstName,
+            reached,
+            new URL(ACCOUNT_PATH, siteUrl).toString(),
+          ),
+        });
+        message = `${message} El cliente sube a ${reached.name} y se le ha avisado.`;
+      }
+    } catch (error) {
+      reportError(error, { step: "admin.tierUpEmail", appointmentId: id });
     }
   }
 

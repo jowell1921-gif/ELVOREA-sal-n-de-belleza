@@ -19,6 +19,7 @@ import {
 import { bookingReference } from "@/modules/booking/booking-api";
 import { formatLocalDateLong } from "@/modules/booking/booking-format";
 import { minutesToTime, toLocalDate, toLocalMinutes } from "@/modules/booking/zoned-time";
+import { getCustomerMembership } from "@/modules/club/server";
 
 export const metadata: Metadata = { title: "Cita" };
 
@@ -35,6 +36,16 @@ export default async function AdminAppointmentPage({ params }: PageProps<"/admin
   const end = minutesToTime(toLocalMinutes(appointment.endsAt, salon.timezone));
   const { customer } = appointment;
   const anonymized = !!customer.anonymizedAt;
+  // Nivel del Beauty Club, calculado al momento con sus visitas completadas (E-019).
+  const club =
+    customer.clubJoinedAt && !anonymized
+      ? await getCustomerMembership(customer.id, new Date())
+      : null;
+  const clubLabel = !customer.clubJoinedAt
+    ? "No es miembro"
+    : !club
+      ? "No disponible"
+      : `${club.membership.tier?.name ?? "Sin nivel todavía"} (${club.membership.visitsInWindow} visitas en ${club.program.windowMonths} meses)`;
 
   return (
     <div className="space-y-10">
@@ -111,6 +122,8 @@ export default async function AdminAppointmentPage({ params }: PageProps<"/admin
               </dd>
               <dt className="text-ink-soft">Teléfono</dt>
               <dd className="tabular-nums">{customer.phone}</dd>
+              <dt className="text-ink-soft">Beauty Club</dt>
+              <dd>{clubLabel}</dd>
               <dt className="text-ink-soft">Historial</dt>
               <dd>
                 <Link

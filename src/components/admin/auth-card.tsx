@@ -30,11 +30,3 @@ export function AuthCard({
 }
 
 /** Mensaje de resultado de un formulario del panel. */
-export function FormMessage({ ok, message }: { ok: boolean; message?: string }) {
-  if (!message) return null;
-  return (
-    <p role={ok ? "status" : "alert"} className={ok ? "text-bronze text-sm" : "text-error text-sm"}>
-      {message}
-    </p>
-  );
-}

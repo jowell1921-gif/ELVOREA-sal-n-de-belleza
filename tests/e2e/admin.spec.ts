@@ -11,6 +11,7 @@ test.describe("panel de administración sin sesión", () => {
     "/admin/citas/6f1c2b9e-0d3a-4f5b-9c1e-2a7b8c9d0e1f",
     "/admin/mensajes",
     "/admin/mensajes/6f1c2b9e-0d3a-4f5b-9c1e-2a7b8c9d0e1f",
+    "/admin/beauty-club",
     "/admin/cuenta",
     "/admin/verificacion",
   ]) {

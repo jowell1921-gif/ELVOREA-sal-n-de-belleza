@@ -4,7 +4,7 @@ _Última actualización: 2026-12-07_
 
 ## Fase actual
 
-**Fase 5 — Beauty Club y «Mi cuenta»:** pendiente de análisis y plan. En paralelo, integración de las primeras imágenes definitivas.
+**Fase 5 — Beauty Club y «Mi cuenta»:** implementada y verificada; pendiente de aprobación del propietario. Decisión E-019 (D1–D5).
 
 ## Fases cerradas
 
@@ -13,6 +13,27 @@ _Última actualización: 2026-12-07_
 - **Fase 2** (aprobada el 2026-12-06): servicios, equipo, galería, contacto, legales, cookies y SEO. Decisiones E-008 a E-010.
 - **Fase 3** (aprobada el 2026-12-07): PostgreSQL + Prisma, contacto real, panel con Supabase Auth + TOTP. Decisiones E-011 a E-015. Verificado con Supabase y Resend reales: cuenta de propietario creada y aviso de contacto recibido.
 - **Fase 4** (aprobada el 2026-12-07): reservas con disponibilidad en servidor, acceso por código, correos y agenda en el panel. Decisiones E-016 y E-017.
+
+## Fase 5: qué está hecho
+
+| Área                                                                                                                                                                                                                                                         | Estado |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Migración `club_membership`: adhesión al club (`clubJoinedAt`), consentimiento `CLUB_MEMBERSHIP` y antelación para anular (`customerCancellationHours`, 24 h)                                                                                                | ✅     |
+| Seed del club: programa (12 meses), niveles Essential 1 / Premium 4 / VIP 8 y 9 beneficios **en borrador**; nunca pisa lo editado en el panel                                                                                                                | ✅     |
+| Cálculo del nivel puro y probado (`modules/club/membership.ts`): visitas completadas en ventana móvil, siguiente nivel, progreso y fecha de revisión. No se guarda: se recalcula siempre                                                                     | ✅     |
+| `/mi-cuenta` (noindex): acceso con código, nivel y progreso, beneficios aprobados, próximas citas con anulación (hasta 24 h antes), historial, datos y fecha de nacimiento, unirse o salir del club, cerrar sesión y eliminar la cuenta (anonimización RGPD) | ✅     |
+| Correos: anulación al cliente y al salón; subida de nivel al marcar una cita como completada                                                                                                                                                                 | ✅     |
+| `/beauty-club` pública con datos vivos (regenerada al guardar en el panel y cada hora; aviso si la base de datos falla)                                                                                                                                      | ✅     |
+| Panel `/admin/beauty-club` (solo propietario, `club:manage`): ventana, programa activo, antelación de anulación, niveles y beneficios (crear, editar, aprobar, eliminar). Nivel del cliente en el detalle de la cita                                         | ✅     |
+| «Mi cuenta» en la cabecera y el menú móvil; política de privacidad ampliada (versión 2026-12-07.2)                                                                                                                                                           | ✅     |
+
+## Verificación realizada (Fase 5)
+
+- `typecheck`, `lint`, `format:check` y `build` sin errores. `/beauty-club` es estática con revalidación de 1 h; `/mi-cuenta` y el panel, dinámicas.
+- `npm test`: 183 pruebas en 30 archivos (nivel, fecha de revisión, subida de nivel, validaciones del panel, datos de partida).
+- `npm run test:db`: 34 pruebas contra PostgreSQL (anulación solo de citas propias y con antelación, adhesión con un solo consentimiento, eliminación de cuenta, visitas en ventana, beneficios publicados).
+- `npm run test:e2e`: 145 superadas y 2 omitidas a propósito en móvil, tablet y escritorio: recorrido completo de «Mi cuenta» con código, club, anulación con correos, datos y eliminación; correo sin reservas; `/beauty-club` con axe; redirección de `/admin/beauty-club`.
+- Revisión visual en escritorio y a 360 px, sin desbordamiento.
 
 ## Fase 4: qué está hecho
 
@@ -60,14 +81,17 @@ _Última actualización: 2026-12-07_
 - **Imágenes:** 14 de 31 integradas (hero, salón, Beauty Club, 5 portadas de servicio y 6 piezas de galería; algunas repetidas a la espera de más imágenes). El resto muestra el marcador de diseño (`IMAGE_ASSETS.md`, apartado «Estado de entrega»).
 - **Datos legales del titular:** pendientes en `src/content/legal.ts`. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
 - **Lighthouse:** aún no medido formalmente (Fase 9).
-- **Beauty Club y Beauty Challenge:** páginas «en preparación» (Fases 5–6).
+- **Beauty Challenge:** página «en preparación» (Fase 6).
+- **Beneficios del Beauty Club:** todos en borrador hasta que el propietario los apruebe en el panel; mientras, la web dice «El salón está preparando los beneficios».
+- **Cambio de correo de la cuenta:** no se ofrece (el correo es la identidad, E-004); se pide al salón.
 - **Limpieza de códigos, sesiones caducadas y reservas antiguas:** pendiente de la tarea programada (P-003, Fase 10).
 - **Gestión de servicios, profesionales, horarios y cierres desde el panel:** Fase 8. Hasta entonces se editan en `src/content/` y se cargan con `npm run db:seed`.
-- **Anular la cita desde el correo o desde «Mi cuenta»:** hoy la persona responde al correo y el salón la cancela en el panel. Autogestión en la Fase 5.
+- **Cambiar la hora de una cita:** se anula y se reserva otra (o se pide al salón); no hay reprogramación directa.
 - **Docker Desktop en Windows:** si deja de responder, cerrar sus procesos, ejecutar `wsl --shutdown` y volver a abrirlo.
 - **Git:** repositorio en GitHub (`jowell1921-gif/ELVOREA-sal-n-de-belleza`), rama `main`.
 
 ## Próximos pasos
 
+1. Aprobación de la Fase 5 por el propietario (y aprobar en el panel los beneficios que quiera publicar).
 2. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
-3. Fase 5: Beauty Club y área «Mi cuenta» (niveles por visitas completadas, historial, beneficios configurables, anular citas propias).
+3. Fase 6: Beauty Challenge.

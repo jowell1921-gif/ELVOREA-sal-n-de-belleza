@@ -1,7 +1,8 @@
+import { FormMessage } from "@/components/ui/form-message";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { AuthCard, FormMessage } from "@/components/admin/auth-card";
+import { AuthCard } from "@/components/admin/auth-card";
 import { LoginForm } from "@/components/admin/login-form";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAdminAccess } from "@/modules/admin/guard";

@@ -13,8 +13,8 @@ import {
   type MfaEnrollment,
 } from "@/modules/admin/auth-actions";
 
-import { FormMessage } from "./auth-card";
-import { SubmitButton } from "./submit-button";
+import { FormMessage } from "@/components/ui/form-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Código de 6 dígitos de la app de autenticación. */
 export function MfaVerifyForm({ factorId }: { factorId: string }) {

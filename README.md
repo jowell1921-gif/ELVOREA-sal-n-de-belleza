@@ -36,6 +36,8 @@ Necesita un proyecto gratuito de Supabase (solo para el inicio de sesión):
 
 Otras órdenes: `list`, `reset-password <correo>`, `reset-mfa <correo>` (móvil perdido), `deactivate <correo>` y `activate <correo>`.
 
+**Beauty Club:** `npm run db:seed` crea los niveles (Essential 1, Premium 4 y VIP 8 visitas en 12 meses) y los beneficios en borrador. El propietario los ajusta y aprueba en `/admin/beauty-club`; la clientela consulta su nivel, sus citas y sus datos en `/mi-cuenta`, entrando con el código por correo.
+
 ## Scripts
 
 | Script                            | Qué hace                                                                                                                                    |

@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { RouteEntry } from "@/config/routes";
+import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
 
 type MobileMenuProps = {
   links: RouteEntry[];
@@ -73,7 +74,14 @@ export function MobileMenu({ links, booking }: MobileMenuProps) {
             </ul>
           </nav>
 
-          <div className="mt-auto pt-10">
+          <div className="mt-auto space-y-3 pt-10">
+            <Link
+              href={ACCOUNT_PATH}
+              onClick={close}
+              className={buttonVariants({ variant: "outline", className: "w-full" })}
+            >
+              Mi cuenta
+            </Link>
             <Link
               href={booking.href}
               onClick={close}

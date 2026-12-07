@@ -5,8 +5,8 @@ import { useActionState } from "react";
 import { controlClass } from "@/components/ui/form-field";
 import { signInAction } from "@/modules/admin/auth-actions";
 
-import { FormMessage } from "./auth-card";
-import { SubmitButton } from "./submit-button";
+import { FormMessage } from "@/components/ui/form-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signInAction, null);

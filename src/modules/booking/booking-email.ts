@@ -31,7 +31,7 @@ export function buildBookingReceivedEmail(
     heading: `Gracias, ${firstName}`,
     paragraphs: [
       "Hemos recibido tu solicitud de cita. El salón la revisará y te escribirá para confirmarla.",
-      "Si necesitas cambiarla o anularla, responde a este correo o escríbenos desde la web indicando la referencia.",
+      "Puedes consultarla o anularla desde «Mi cuenta» en la web, con este mismo correo. Para cambiarla, responde a este correo indicando la referencia.",
     ],
     rows: appointmentRows(booking),
   });
@@ -62,10 +62,38 @@ export function buildBookingStatusEmail(
       });
 }
 
+/** Aviso interno al salón: título, filas y enlace al panel (sin el diseño de marca del cliente). */
+function renderSalonNotice(
+  title: string,
+  rows: [string, string][],
+  adminUrl: string,
+): EmailContent {
+  const text = [
+    title,
+    "",
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    "",
+    `Gestionarla en el panel: ${adminUrl}`,
+  ].join("\n");
+  const html = `<!doctype html><html lang="es"><body style="font-family:system-ui,sans-serif;color:#191817;background:#f5f0e8;padding:24px">
+<h1 style="font-size:18px;font-weight:600">${escapeHtml(title)}</h1>
+<table cellpadding="6" style="border-collapse:collapse">${rows
+    .map(
+      ([label, value]) =>
+        `<tr><th align="left" style="color:#5a544d;font-weight:500">${escapeHtml(label)}</th><td style="white-space:pre-wrap">${escapeHtml(value)}</td></tr>`,
+    )
+    .join("")}</table>
+<p><a href="${escapeHtml(adminUrl)}">Gestionarla en el panel</a></p>
+</body></html>`;
+  return { subject: "", text, html };
+}
+
+type SalonCustomer = { firstName: string; lastName: string; email: string; phone: string };
+
 /** Aviso interno al salón de una solicitud nueva, con enlace al panel. */
 export function buildSalonBookingEmail(
   booking: BookingSummary,
-  customer: { firstName: string; lastName: string; email: string; phone: string; notes?: string },
+  customer: SalonCustomer & { notes?: string },
   adminUrl: string,
 ): EmailContent {
   const rows: [string, string][] = [
@@ -75,28 +103,54 @@ export function buildSalonBookingEmail(
     ...appointmentRows(booking).filter(([label]) => label !== "Dirección"),
     ["Observaciones", customer.notes ?? "—"],
   ];
-  const text = [
-    "Nueva solicitud de cita desde la web (pendiente de confirmar).",
-    "",
-    ...rows.map(([label, value]) => `${label}: ${value}`),
-    "",
-    `Gestionarla en el panel: ${adminUrl}`,
-  ].join("\n");
-  const html = `<!doctype html><html lang="es"><body style="font-family:system-ui,sans-serif;color:#191817;background:#f5f0e8;padding:24px">
-<h1 style="font-size:18px;font-weight:600">Nueva solicitud de cita (pendiente)</h1>
-<table cellpadding="6" style="border-collapse:collapse">${rows
-    .map(
-      ([label, value]) =>
-        `<tr><th align="left" style="color:#5a544d;font-weight:500">${escapeHtml(label)}</th><td style="white-space:pre-wrap">${escapeHtml(value)}</td></tr>`,
-    )
-    .join("")}</table>
-<p><a href="${escapeHtml(adminUrl)}">Gestionarla en el panel</a></p>
-</body></html>`;
   return {
+    ...renderSalonNotice(
+      "Nueva solicitud de cita desde la web (pendiente de confirmar).",
+      rows,
+      adminUrl,
+    ),
     subject: singleLine(
       `Nueva cita: ${booking.serviceName} · ${formatLocalDateLong(booking.date)}, ${booking.time}`,
     ),
-    text,
-    html,
+  };
+}
+
+/** Al cliente, cuando anula él mismo la cita desde «Mi cuenta». */
+export function buildCustomerCancelledEmail(
+  booking: BookingSummary,
+  firstName: string,
+): EmailContent {
+  return renderCustomerEmail({
+    subject: `Has anulado tu cita · ${booking.reference}`,
+    heading: `Cita anulada, ${firstName}`,
+    paragraphs: [
+      "Hemos anulado la cita que nos indicaste. La hora queda libre para otra persona.",
+      "Si quieres, puedes reservar otra cuando te venga bien desde la web.",
+    ],
+    rows: appointmentRows(booking),
+  });
+}
+
+/** Aviso interno al salón: el cliente ha anulado la cita desde «Mi cuenta». */
+export function buildSalonCancellationEmail(
+  booking: BookingSummary,
+  customer: SalonCustomer,
+  adminUrl: string,
+): EmailContent {
+  const rows: [string, string][] = [
+    ["Cliente", `${customer.firstName} ${customer.lastName}`],
+    ["Correo", customer.email],
+    ["Teléfono", customer.phone],
+    ...appointmentRows(booking).filter(([label]) => label !== "Dirección"),
+  ];
+  return {
+    ...renderSalonNotice(
+      "El cliente ha anulado esta cita desde «Mi cuenta». La hora vuelve a estar libre.",
+      rows,
+      adminUrl,
+    ),
+    subject: singleLine(
+      `Cita anulada: ${booking.serviceName} · ${formatLocalDateLong(booking.date)}, ${booking.time}`,
+    ),
   };
 }

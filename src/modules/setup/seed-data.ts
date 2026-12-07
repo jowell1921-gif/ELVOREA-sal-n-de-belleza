@@ -1,4 +1,5 @@
 import { services, serviceCategories } from "@/content/catalog";
+import { CLUB_DEFAULT_WINDOW_MONTHS, clubDraftBenefits, clubTiers } from "@/content/club";
 import { legalEntity } from "@/content/legal";
 import { salon } from "@/content/salon";
 import type { OpeningHours, Weekday } from "@/content/schemas";
@@ -99,6 +100,19 @@ export function buildSeedData() {
      * se aplica a quien aún no tiene horario: no pisa los cambios hechos desde el panel.
      */
     defaultSchedule: businessHours,
+    /**
+     * Beauty Club (E-019): se crea solo si no existe. Los beneficios entran en borrador y solo si
+     * el programa aún no tiene ninguno: el seed nunca pisa lo editado en el panel.
+     */
+    club: {
+      windowMonths: CLUB_DEFAULT_WINDOW_MONTHS,
+      tiers: clubTiers.map((tier, index) => ({ ...tier, sortOrder: index })),
+      benefits: clubDraftBenefits.map((benefit, index) => ({
+        ...benefit,
+        status: "DRAFT" as const,
+        sortOrder: index,
+      })),
+    },
   };
 }
 

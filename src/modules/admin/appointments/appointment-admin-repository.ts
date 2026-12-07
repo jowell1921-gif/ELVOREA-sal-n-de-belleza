@@ -74,6 +74,8 @@ export function createAppointmentAdminRepository(prisma: PrismaClient, timezone:
         include: {
           customer: {
             select: {
+              id: true,
+              clubJoinedAt: true,
               firstName: true,
               lastName: true,
               email: true,

@@ -115,6 +115,17 @@ Formato: `### E-NNN · Título`, con fecha, estado y motivo.
 - **Variable renombrada:** `CONTACT_NOTIFICATION_EMAIL` pasa a llamarse `SALON_NOTIFICATION_EMAIL`, porque ahora también recibe los avisos de citas.
 - **Buzón de pruebas:** `EMAIL_OUTBOX_DIR` guarda los correos en archivos para que las pruebas E2E lean el código. El entorno lo prohíbe en producción.
 
+## Aprobadas en la Fase 5 (aprobadas el 2026-12-07)
+
+### E-019 · Reglas del Beauty Club y del área «Mi cuenta»
+
+- **D1 · Umbrales iniciales:** Essential desde la 1.ª visita completada, Premium con 4 y VIP con 8 visitas completadas en una ventana móvil de 12 meses. Todo es editable desde el panel.
+- **D2 · Adhesión explícita:** se entra con el botón «Unirme al Beauty Club» en «Mi cuenta» y la aceptación queda registrada (consentimiento `CLUB_MEMBERSHIP`). Nadie entra de forma automática.
+- **D3 · Anulación por el cliente:** hasta 24 horas antes de la cita (`customerCancellationHours`, configurable). Después, solo el salón.
+- **D4 · Beneficios de partida en borrador:** los textos de la Home se cargan como borrador y solo los aprobados en el panel se publican. Ningún beneficio económico inventado.
+- **D5 · `/beauty-club` con datos en vivo:** se genera desde la base de datos y se actualiza al guardar en el panel. Si la base no responde, la página muestra un aviso en lugar de fallar.
+- **Cálculo:** el nivel se calcula en el servidor a partir de las citas `COMPLETED` dentro de la ventana; nunca se guarda ni se acepta del navegador. La **fecha de revisión** es el día en que dejaría de cumplirse el umbral del nivel actual si no hay visitas nuevas.
+
 ## Decididas fuera de fase
 
 ### E-018 · Scroll reveal escalonado con desenfoque (como lowbitkode.com)

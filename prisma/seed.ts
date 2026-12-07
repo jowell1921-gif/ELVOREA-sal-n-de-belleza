@@ -4,7 +4,8 @@
  *
  * - Salón, horario comercial, categorías, servicios y profesionales: se sincronizan con el contenido.
  * - Horario de cada profesional: solo se crea si todavía no tiene (no pisa cambios del panel).
- * - No crea clientes, citas, usuarios del panel ni datos del Beauty Club (Fase 5).
+ * - Beauty Club: crea el programa, los niveles y los beneficios en borrador solo la primera vez.
+ * - No crea clientes, citas ni usuarios del panel.
  */
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -96,7 +97,17 @@ async function main() {
         });
       }
 
-      await tx.membershipProgram.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
+      await tx.membershipProgram.upsert({
+        where: { id: 1 },
+        create: { id: 1, windowMonths: data.club.windowMonths },
+        update: {},
+      });
+      for (const tier of data.club.tiers) {
+        await tx.membershipTier.upsert({ where: { code: tier.code }, create: tier, update: {} });
+      }
+      if ((await tx.benefit.count()) === 0) {
+        await tx.benefit.createMany({ data: data.club.benefits });
+      }
     },
     // Margen amplio: contra Supabase cada consulta cruza la red.
     { timeout: 60_000 },

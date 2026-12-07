@@ -6,8 +6,8 @@ import { controlClass } from "@/components/ui/form-field";
 import { changePasswordAction } from "@/modules/admin/auth-actions";
 import { PASSWORD_MIN_LENGTH } from "@/modules/admin/auth-schemas";
 
-import { FormMessage } from "./auth-card";
-import { SubmitButton } from "./submit-button";
+import { FormMessage } from "@/components/ui/form-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function ChangePasswordForm() {
   const [state, action, pending] = useActionState(changePasswordAction, null);

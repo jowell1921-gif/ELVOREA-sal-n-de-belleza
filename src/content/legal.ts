@@ -31,7 +31,7 @@ export const LEGAL_UPDATED = "7 de diciembre de 2026";
  * Versión de la política de privacidad. Se guarda con cada consentimiento (prueba del RGPD,
  * art. 7.1): cámbiala siempre que cambie el texto de la política.
  */
-export const PRIVACY_POLICY_VERSION = "2026-12-07";
+export const PRIVACY_POLICY_VERSION = "2026-12-07.2";
 
 export const PENDING_PATTERN = /\[Pendiente: [^\]]+\]/g;
 

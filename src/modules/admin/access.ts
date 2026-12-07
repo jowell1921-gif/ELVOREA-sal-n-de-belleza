@@ -56,6 +56,8 @@ export const ADMIN_PERMISSIONS = {
   "messages:update": ["OWNER", "STAFF"],
   /** Supresión de datos personales (RGPD). */
   "messages:delete": ["OWNER"],
+  /** Condiciones del Beauty Club: niveles, umbrales y beneficios (E-019). */
+  "club:manage": ["OWNER"],
 } as const satisfies Record<string, readonly AdminRole[]>;
 
 export type AdminPermission = keyof typeof ADMIN_PERMISSIONS;

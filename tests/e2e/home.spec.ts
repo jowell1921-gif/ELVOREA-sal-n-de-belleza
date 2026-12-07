@@ -108,8 +108,8 @@ test.describe("Menú móvil", () => {
 
 test.describe("Secciones en preparación y 404", () => {
   test("una sección pendiente lo indica y no se indexa", async ({ page }) => {
-    await page.goto("/beauty-club");
-    await expect(page.getByRole("heading", { level: 1, name: "Beauty Club" })).toBeVisible();
+    await page.goto("/beauty-challenge");
+    await expect(page.getByRole("heading", { level: 1, name: "Beauty Challenge" })).toBeVisible();
     await expect(page.getByText("En preparación")).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });

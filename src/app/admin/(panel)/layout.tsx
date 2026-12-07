@@ -3,14 +3,16 @@ import type { ReactNode } from "react";
 
 import { SignOutButton } from "@/components/admin/mfa-forms";
 import { salon } from "@/content/salon";
-import { ROLE_LABELS } from "@/modules/admin/access";
+import { can, ROLE_LABELS, type AdminPermission } from "@/modules/admin/access";
 import { requireAdmin } from "@/modules/admin/guard";
 import { ADMIN_PATHS } from "@/modules/admin/paths";
 
-const NAVIGATION = [
+/** Cada enlace solo se muestra a quien tiene su permiso (la página lo vuelve a exigir). */
+const NAVIGATION: { href: string; label: string; permission?: AdminPermission }[] = [
   { href: ADMIN_PATHS.home, label: "Resumen" },
   { href: ADMIN_PATHS.appointments, label: "Citas" },
   { href: ADMIN_PATHS.messages, label: "Mensajes" },
+  { href: ADMIN_PATHS.club, label: "Beauty Club", permission: "club:manage" },
   { href: ADMIN_PATHS.account, label: "Mi cuenta" },
 ];
 
@@ -38,16 +40,18 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
             </Link>
             <nav aria-label="Panel">
               <ul className="flex flex-wrap gap-1">
-                {NAVIGATION.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="hover:bg-cream-deep inline-flex min-h-10 items-center rounded-full px-4 text-[0.9375rem]"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                {NAVIGATION.filter((item) => !item.permission || can(admin, item.permission)).map(
+                  (item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="hover:bg-cream-deep inline-flex min-h-10 items-center rounded-full px-4 text-[0.9375rem]"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ),
+                )}
               </ul>
             </nav>
           </div>

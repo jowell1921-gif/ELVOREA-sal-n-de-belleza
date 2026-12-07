@@ -5,6 +5,7 @@ export const ADMIN_PATHS = {
   mfa: "/admin/verificacion",
   appointments: "/admin/citas",
   messages: "/admin/mensajes",
+  club: "/admin/beauty-club",
   account: "/admin/cuenta",
 } as const;
 

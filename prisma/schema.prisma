@@ -73,37 +73,41 @@ enum ContactStatus {
 enum ConsentPurpose {
   CONTACT_REQUEST
   BOOKING
+  /// Adhesión al Beauty Club desde «Mi cuenta» (E-019, D2).
+  CLUB_MEMBERSHIP
 }
 
 // ───────────────────────────── Establecimiento ─────────────────────────────
 
 /// Configuración general (una sola fila, id = 1). Los datos legales null = pendientes.
 model SalonSettings {
-  id                  Int      @id @default(1)
-  name                String
-  timezone            String   @default("Europe/Madrid")
-  street              String
-  postalCode          String
-  city                String
-  region              String
-  country             String
-  phone               String
-  whatsapp            String
-  email               String
-  latitude            Float
-  longitude           Float
+  id                        Int      @id @default(1)
+  name                      String
+  timezone                  String   @default("Europe/Madrid")
+  street                    String
+  postalCode                String
+  city                      String
+  region                    String
+  country                   String
+  phone                     String
+  whatsapp                  String
+  email                     String
+  latitude                  Float
+  longitude                 Float
   /// Antelación mínima para reservar online (minutos).
-  bookingLeadMinutes  Int      @default(120)
+  bookingLeadMinutes        Int      @default(120)
   /// Hasta cuántos días en el futuro se puede reservar.
-  bookingHorizonDays  Int      @default(60)
+  bookingHorizonDays        Int      @default(60)
   /// Intervalo entre las horas de inicio que se ofrecen (minutos).
-  slotIntervalMinutes Int      @default(15)
-  cancellationPolicy  String?
-  legalHolderName     String?
-  legalTaxId          String?
-  legalPostalAddress  String?
-  legalEmail          String?
-  updatedAt           DateTime @updatedAt @db.Timestamptz(3)
+  slotIntervalMinutes       Int      @default(15)
+  cancellationPolicy        String?
+  /// Horas antes de la cita hasta las que el cliente puede anularla desde «Mi cuenta» (E-019, D3).
+  customerCancellationHours Int      @default(24)
+  legalHolderName           String?
+  legalTaxId                String?
+  legalPostalAddress        String?
+  legalEmail                String?
+  updatedAt                 DateTime @updatedAt @db.Timestamptz(3)
 
   @@map("salon_settings")
 }
@@ -242,6 +246,8 @@ model Customer {
   email        String          @unique
   phone        String
   birthDate    DateTime?       @db.Date
+  /// Adhesión explícita al Beauty Club (E-019, D2). Null: no es miembro.
+  clubJoinedAt DateTime?       @db.Timestamptz(3)
   /// Supresión RGPD: los datos personales se borran y las citas se conservan para estadísticas.
   anonymizedAt DateTime?       @db.Timestamptz(3)
   appointments Appointment[]
