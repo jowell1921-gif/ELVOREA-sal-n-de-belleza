@@ -10,6 +10,29 @@ Las imágenes las genera el propietario del proyecto con IA. Este documento dice
 
 El registro técnico (ruta, texto alternativo y dimensiones) está en `src/content/images.ts`. Si cambias una imagen de forma que su descripción deje de ser correcta, actualiza allí su `alt`.
 
+## Estado de entrega
+
+Actualizado el 2026-12-07: **9 de 31** imágenes integradas.
+
+| Archivo                                   | Estado                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `hero/hero-main`                          | ✅ Entregada                                                                                            |
+| `salon/salon-interior`                    | ✅ Entregada                                                                                            |
+| `beauty/beauty-club`                      | ✅ Entregada (el salón en plena actividad; más clara de lo previsto para el fondo negro, funciona bien) |
+| `services/service-peluqueria-femenina`    | ✅ Entregada                                                                                            |
+| `services/service-peluqueria-masculina`   | ✅ Entregada                                                                                            |
+| `services/service-coloracion`             | ✅ Entregada                                                                                            |
+| `services/service-tratamientos-capilares` | ✅ Entregada                                                                                            |
+| `services/service-barberia`               | ✅ Entregada (cliente con degradado y barba en lugar de afeitado con navaja)                            |
+| `gallery/gallery-07`                      | ✅ Entregada (trenzas de raíz en lugar de ondas al agua; sigue en «Peinados»)                           |
+| Resto                                     | Pendiente: la web muestra el marcador de diseño                                                         |
+
+**Recomendaciones para las siguientes:**
+
+- **Formato vertical.** Las primeras llegaron en 1456×1088 (apaisadas) y la web las recorta a 4:5. Con `focus` en `src/content/images.ts` se elige qué parte se conserva, pero una imagen generada ya en vertical (por ejemplo 1200×1500) aprovecha toda la resolución, sobre todo en el hero.
+- **Sin marcas ajenas.** Evita ropa o productos con logotipos visibles (no se ha usado una imagen con logotipos de Nike). El rótulo ELVOREA sí es correcto.
+- **Una imagen por hueco.** Si dos archivos son la misma escena, solo se usa uno.
+
 ## Dirección artística común
 
 Todas las imágenes deben parecer de la **misma sesión de fotos**, en el mismo salón.

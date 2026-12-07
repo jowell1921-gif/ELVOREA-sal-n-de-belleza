@@ -44,6 +44,7 @@ export function ImageView({
           sizes={sizes}
           priority={priority}
           className={cn("object-cover", imageClassName)}
+          style={image.focus ? { objectPosition: image.focus } : undefined}
         />
       ) : (
         <ImagePlaceholder alt={image.alt} file={image.file} />

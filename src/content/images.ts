@@ -3,7 +3,9 @@
  *
  * - `file`: ruta dentro de `public/images/` SIN extensión. El propietario puede guardar la
  *   imagen como .avif, .webp, .jpg o .png: el manifiesto generado detecta cuál existe.
- * - `width` / `height`: dimensiones recomendadas (también definen la relación de aspecto).
+ * - `width` / `height`: dimensiones recomendadas (también definen la relación de aspecto del hueco).
+ * - `focus`: punto de interés (CSS `object-position`) para que el recorte no corte a la persona
+ *   cuando el archivo no tiene la proporción del hueco. Por defecto, el centro.
  * - Las especificaciones visuales y los prompts están en `IMAGE_ASSETS.md`.
  *
  * Mientras un archivo no existe, la web muestra un marcador de diseño (nunca una imagen rota).
@@ -13,6 +15,7 @@ export type ImageEntry = {
   alt: string;
   width: number;
   height: number;
+  focus?: string;
 };
 
 const portrait = { width: 1200, height: 1500 } as const; // 4:5
@@ -22,13 +25,13 @@ const landscape = { width: 1800, height: 1200 } as const; // 3:2
 export const imageRegistry = {
   "hero.main": {
     file: "hero/hero-main",
-    alt: "Persona con el cabello recién peinado frente al espejo en arco del salón",
+    alt: "Clienta de perfil con melena larga, oscura y ondulada, sentada en el salón",
     width: 1600,
     height: 2000,
   },
   "salon.interior": {
     file: "salon/salon-interior",
-    alt: "Interior del salón con tocadores de espejo en arco y luz natural",
+    alt: "Interior del salón: tocadores con espejos en arco, sillones negros y detalles dorados",
     ...portrait,
   },
   "salon.detail": {
@@ -38,7 +41,7 @@ export const imageRegistry = {
   },
   "beauty.club": {
     file: "beauty/beauty-club",
-    alt: "Ambiente cálido del salón al atardecer",
+    alt: "El salón en plena actividad: manicura, corte, lavado y recepción",
     ...portrait,
   },
   "beauty.advisor": {
@@ -67,27 +70,30 @@ export const imageRegistry = {
   // Portadas de categorías de servicio
   "services.peluqueria-femenina": {
     file: "services/service-peluqueria-femenina",
-    alt: "Corte de melena con tijera",
+    alt: "Estilista cortando una melena a la altura de los hombros",
     ...portrait,
+    focus: "60% 50%",
   },
   "services.peluqueria-masculina": {
     file: "services/service-peluqueria-masculina",
-    alt: "Corte masculino con acabado texturizado",
+    alt: "Cliente con corte clásico peinado de lado",
     ...portrait,
   },
   "services.coloracion": {
     file: "services/service-coloracion",
-    alt: "Aplicación de balayage con pincel",
+    alt: "Melena con mechas rubias vista de espaldas",
     ...portrait,
+    focus: "57% 50%",
   },
   "services.tratamientos-capilares": {
     file: "services/service-tratamientos-capilares",
-    alt: "Masaje capilar durante un tratamiento de hidratación",
+    alt: "Lavado con masaje capilar en el lavacabezas",
     ...portrait,
+    focus: "15% 50%",
   },
   "services.barberia": {
     file: "services/service-barberia",
-    alt: "Afeitado clásico con navaja y toalla caliente",
+    alt: "Cliente con degradado corto y barba perfilada",
     ...portrait,
   },
   "services.manicura-pedicura": {
@@ -136,7 +142,7 @@ export const imageRegistry = {
   },
   "gallery.07": {
     file: "gallery/gallery-07",
-    alt: "Ondas al agua de estilo clásico",
+    alt: "Trenzas de raíz largas",
     ...portrait,
   },
   "gallery.08": {

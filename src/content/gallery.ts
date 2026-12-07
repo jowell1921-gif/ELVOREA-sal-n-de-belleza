@@ -42,7 +42,7 @@ export const galleryItems = z.array(galleryItemSchema).parse([
   },
   { imageKey: "gallery.05", category: "peinados", caption: "Recogido bajo para invitada de boda" },
   { imageKey: "gallery.06", category: "coloraciones", caption: "Rubio frío con raíz difuminada" },
-  { imageKey: "gallery.07", category: "peinados", caption: "Ondas al agua para evento de noche" },
+  { imageKey: "gallery.07", category: "peinados", caption: "Trenzas de raíz largas" },
   { imageKey: "gallery.08", category: "unas", caption: "Manicura francesa en almendra corta" },
   {
     imageKey: "gallery.09",
