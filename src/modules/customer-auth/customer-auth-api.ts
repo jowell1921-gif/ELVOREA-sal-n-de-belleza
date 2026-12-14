@@ -28,7 +28,8 @@ export const customerEmailSchema = z
 
 export const requestCodeBodySchema = z.object({
   email: customerEmailSchema,
-  turnstileToken: z.string().min(1).max(2048),
+  /** Obligatorio en la web; la app nativa no lo envía (E-021, D1: límites más estrictos). */
+  turnstileToken: z.string().min(1).max(2048).optional(),
   /** Campo trampa anti-spam (ver el formulario de contacto). */
   website: z.string().max(500).optional(),
 });

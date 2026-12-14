@@ -16,7 +16,8 @@ export interface ContactServiceDeps {
   mailer: Mailer;
   /** Buzón del salón que recibe el aviso. */
   notificationEmail: string;
-  captcha: CaptchaVerifier;
+  /** Turnstile en la web; null en la app nativa (límites más estrictos, D1). */
+  captcha: CaptchaVerifier | null;
   /** Límite por origen (huella de la IP). */
   ipRateLimiter: RateLimiter;
   /** Límite por remitente (huella del correo): frena el abuso desde muchas IP. */
@@ -68,6 +69,7 @@ export function createContactService(deps: ContactServiceDeps) {
       if (!parsed.success) return { status: "invalid" };
       // `privacy` ya está validado como aceptado por el esquema; se guarda como ConsentRecord.
       const { website, turnstileToken, ...data } = parsed.data;
+      if (deps.captcha && !turnstileToken) return { status: "invalid" };
 
       if (website) return { status: "success" };
 
@@ -82,7 +84,7 @@ export function createContactService(deps: ContactServiceDeps) {
         return { status: "rateLimited", retryAfter: secondsUntil(blocked.reset, now().getTime()) };
       }
 
-      if (!(await deps.captcha.verify(turnstileToken, ip))) {
+      if (deps.captcha && !(await deps.captcha.verify(turnstileToken ?? "", ip))) {
         return { status: "verificationFailed" };
       }
 

@@ -56,6 +56,7 @@ Otras órdenes: `list`, `reset-password <correo>`, `reset-mfa <correo>` (móvil 
 | `npm run db:new-migration -- x`   | Genera una migración comparando la base local con `prisma/schema.prisma`                                                                    |
 | `npm run test:db`                 | Pruebas de integración con PostgreSQL (usa `DATABASE_URL_TEST`, que se vacía)                                                               |
 | `npm run admin:user -- …`         | Crea y gestiona las cuentas del panel                                                                                                       |
+| `npm run docs:api`                | Regenera `docs/api/openapi.json` y `docs/flutter/errores.md` desde el código (una prueba falla si no están al día)                          |
 
 ## Imágenes
 
@@ -75,3 +76,5 @@ Previsto en Vercel (región UE) en la Fase 10. Se documentará en `docs/desplieg
 - `ARCHITECTURE.md`: estructura y reglas de la arquitectura.
 - `docs/decisiones.md`: registro de decisiones técnicas.
 - `docs/fase-0-auditoria.md`: auditoría y plan inicial.
+- `docs/api/README.md` y `docs/api/openapi.json`: API REST `/api/v1` para la app móvil (E-021).
+- `docs/flutter/`: guía de integración de la app Flutter (acceso, errores, reglas de negocio, ejemplos reales).

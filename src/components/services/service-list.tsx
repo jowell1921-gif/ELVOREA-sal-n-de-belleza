@@ -6,8 +6,8 @@ import { formatDuration, formatPrice } from "@/lib/format";
 import { getProfessionalsBySlugs } from "@/modules/team/team-repository";
 
 /**
- * Carta de servicios de una categoría: nombre, precio, duración, descripción, profesionales y
- * acceso directo a la reserva con el servicio ya elegido.
+ * Carta de servicios de una categoría: nombre, precio, duración, descripción y profesionales. Cada
+ * profesional y el enlace final llevan a la reserva con el servicio (y el profesional) ya elegidos.
  */
 export function ServiceList({ services }: { services: Service[] }) {
   return (
@@ -38,7 +38,7 @@ export function ServiceList({ services }: { services: Service[] }) {
                     <span key={person.slug}>
                       {index > 0 ? ", " : null}
                       <Link
-                        href={`/equipo#${person.slug}`}
+                        href={bookingHref({ service: service.slug, professional: person.slug })}
                         className="decoration-sand hover:text-bronze hover:decoration-bronze underline underline-offset-4"
                       >
                         {person.name}

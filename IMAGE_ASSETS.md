@@ -12,31 +12,55 @@ El registro técnico (ruta, texto alternativo y dimensiones) está en `src/conte
 
 ## Estado de entrega
 
-Actualizado el 2026-12-07: **14 de 31** imágenes integradas.
+Actualizado el 2026-12-14 (E-022): **todas las fotografías viven en `public/images/gallery/`** y cada hueco
+de la web apunta a una de ellas desde `src/content/images.ts` (sin copias en disco). No queda ningún hueco
+con el marcador de diseño. La sección «Equipo» se retiró (E-020), así que los retratos `team/*` ya no se usan.
 
-| Archivo                                   | Estado                                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `hero/hero-main`                          | ✅ Entregada                                                                                            |
-| `salon/salon-interior`                    | ✅ Entregada                                                                                            |
-| `beauty/beauty-club`                      | ✅ Entregada (el salón en plena actividad; más clara de lo previsto para el fondo negro, funciona bien) |
-| `services/service-peluqueria-femenina`    | ✅ Entregada                                                                                            |
-| `services/service-peluqueria-masculina`   | ✅ Entregada                                                                                            |
-| `services/service-coloracion`             | ✅ Entregada                                                                                            |
-| `services/service-tratamientos-capilares` | ✅ Entregada                                                                                            |
-| `services/service-barberia`               | ✅ Entregada (cliente con degradado y barba en lugar de afeitado con navaja)                            |
-| `gallery/gallery-01`                      | ✅ Entregada (mechas rubias en melena al hombro; ahora en «Coloraciones»)                               |
-| `gallery/gallery-02`                      | ✅ Entregada                                                                                            |
-| `gallery/gallery-03`                      | ✅ Entregada (corte clásico masculino en lugar de uñas; ahora en «Cortes»)                              |
-| `gallery/gallery-04`                      | ✅ Entregada (lavado con masaje en lugar de balayage; ahora en «Tratamientos»)                          |
-| `gallery/gallery-05`                      | ✅ Entregada (trenzas de raíz en lugar de recogido; sigue en «Peinados»)                                |
-| `gallery/gallery-09`                      | ✅ Entregada (misma imagen que el hero)                                                                 |
-| Resto                                     | Pendiente: la web muestra el marcador de diseño                                                         |
+### Qué foto ocupa cada hueco
+
+| Hueco                             | Dónde se ve                                | Foto                                       |
+| --------------------------------- | ------------------------------------------ | ------------------------------------------ |
+| `hero.main`                       | Home: «Cortamos, coloreamos y cuidamos»    | `clienta-gafas-salon`                      |
+| `salon.interior`                  | Home: «Un salón sin secciones»             | `salon-espacio-abierto`                    |
+| `salon.detail`                    | Home: «De la carta»                        | `gallery-08` (revisión de la media melena) |
+| `beauty.club`                     | Home y `/beauty-club`                      | `corte-rizos`                              |
+| `beauty.advisor`                  | Home: Beauty Advisor                       | `gallery-06` (frente al espejo)            |
+| `services.peluqueria-femenina`    | `/servicios` y su categoría                | `gallery-07` (bob rubio)                   |
+| `services.peluqueria-masculina`   | `/servicios` y su categoría                | `gallery-02` (compartida con Barbería)     |
+| `services.coloracion`             | `/servicios` y su categoría                | `gallery-01`                               |
+| `services.tratamientos-capilares` | `/servicios` y su categoría                | `gallery-04`                               |
+| `services.barberia`               | `/servicios` y su categoría                | `gallery-02`                               |
+| `services.manicura-pedicura`      | `/servicios` y su categoría                | `pedicura`                                 |
+| `services.estetica-facial`        | `/servicios` y su categoría                | `tratamiento-facial`                       |
+| `services.maquillaje`             | `/servicios` y su categoría                | `gallery-09` (luz de aro, B/N)             |
+| `services.tratamientos-belleza`   | `/servicios` y su categoría                | `cejas-pestanas`                           |
+| `gallery.01` … `gallery.09`       | Home (las 5 primeras) y `/galeria` (las 9) | Sin cambios                                |
+
+Peluquería masculina y Barbería comparten foto: el propietario no considera necesaria otra de un cliente hombre (2026-12-14).
+
+### Procedencia
+
+| Archivo                                                                                               | Procedencia                                          | Original (en `imagenes-originales/`, fuera de Git)   |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| `gallery-01`, `gallery-02`, `gallery-04`, `gallery-05`, `gallery-melena-ondas`, `clienta-gafas-salon` | Generadas con IA por el propietario                  | —                                                    |
+| `gallery-06`                                                                                          | Pexels (búsqueda «beauty salon»; autor no anotado)   | `imagen1.jpg`                                        |
+| `gallery-07`                                                                                          | Pexels (búsqueda «beauty salon»; autor no anotado)   | `imagen2.jpg`                                        |
+| `gallery-08`                                                                                          | Pexels (búsqueda «beauty salon»; autor no anotado)   | `image3.jpg`                                         |
+| `gallery-09`                                                                                          | Pexels (búsqueda «beauty salon»; autor no anotado)   | `image4.jpg`                                         |
+| `salon-espacio-abierto`                                                                               | Pexels, RDNE Stock project (foto 7755169)            | `pexels-rdne-7755169.jpg`                            |
+| `corte-rizos`                                                                                         | Pexels, RDNE Stock project (foto 7755209)            | `pexels-rdne-7755209.jpg`                            |
+| `pedicura`                                                                                            | Pexels, José Antonio Otegui Auzmendi (foto 34930123) | `pexels-jose-antonio-otegui-auzmendi-…-34930123.jpg` |
+| `tratamiento-facial`                                                                                  | Pexels, hson (foto 13899861)                         | `pexels-hson-13899861.jpg`                           |
+| `cejas-pestanas`                                                                                      | Pexels, Anthony Shkraba (foto 5178007)               | `pexels-shkrabaanthony-5178007.jpg`                  |
+
+Origen de las fotos de banco: [Pexels](https://www.pexels.com/search/beauty%20salon/), según el propietario. Las de Pexels se usan con su licencia (uso gratuito, también comercial, sin atribución obligatoria);
+se anotan aquí igualmente. Las fotos de banco se exportan desde el original a WebP de 3200 px de lado mayor y calidad 92 (E-023). Las generadas con IA solo existen a 1456×1088: para verlas en alta definición a pantalla completa conviene regenerarlas o ampliarlas en origen a 2400 px o más y sustituir el archivo **con otro nombre**.
 
 **Recomendaciones para las siguientes:**
 
 - **Formato vertical.** Las primeras llegaron en 1456×1088 (apaisadas) y la web las recorta a 4:5. Con `focus` en `src/content/images.ts` se elige qué parte se conserva, pero una imagen generada ya en vertical (por ejemplo 1200×1500) aprovecha toda la resolución, sobre todo en el hero.
-- **Sin marcas ajenas.** Evita ropa o productos con logotipos visibles (no se ha usado una imagen con logotipos de Nike). El rótulo ELVOREA sí es correcto.
-- **Una imagen por hueco.** Las piezas de galería 01–03 y 09 repiten, a petición del propietario, imágenes de las portadas de servicio y del hero. Conviene sustituirlas por escenas propias cuando lleguen más imágenes (sobre todo uñas y coloración).
+- **Sin marcas ajenas.** Evita ropa o productos con logotipos visibles (`clienta-gafas-salon`, la primera imagen de la Home por decisión del propietario, muestra logotipos de Nike y Apple). El rótulo ELVOREA sí es correcto.
+- **Coherencia.** Las fotografías de banco tienen otra luz y otro salón que las generadas con IA; si se quiere una estética uniforme, conviene generar escenas propias para esos huecos.
 
 ## Dirección artística común
 

@@ -7,8 +7,7 @@ import { getGalleryCategories, getGalleryEntries } from "@/modules/gallery/galle
 
 export const metadata = buildPageMetadata({
   title: "Galería",
-  description:
-    "Peinados, cortes, coloraciones, uñas, tratamientos y transformaciones: el estilo del salón en imágenes.",
+  description: "Peinados, cortes, coloraciones y tratamientos: el estilo del salón en imágenes.",
   path: routes.gallery.href,
 });
 
@@ -17,8 +16,8 @@ export default function GalleryPage() {
     <>
       <PageHeader title="Galería" breadcrumbs={[{ name: "Galería", path: routes.gallery.href }]}>
         <p>
-          Filtra por tipo de trabajo y abre cualquier imagen para verla en grande. Imágenes creadas
-          para esta demostración: no son trabajos reales de un salón.
+          Filtra por tipo de trabajo y abre cualquier imagen para verla en grande. Imágenes de
+          demostración: no son trabajos reales de un salón.
         </p>
       </PageHeader>
       <Container className="pb-24 lg:pb-32">

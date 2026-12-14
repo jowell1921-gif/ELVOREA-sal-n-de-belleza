@@ -26,7 +26,8 @@ export const CUSTOMER_SESSION_DAYS = 30;
 export interface CustomerAuthDeps {
   repository: CustomerAuthRepository;
   mailer: Mailer;
-  captcha: CaptchaVerifier;
+  /** Turnstile en la web; null en la app nativa (sin captcha, con límites más estrictos, D1). */
+  captcha: CaptchaVerifier | null;
   /** Límites de petición de códigos por IP y por correo, y de verificaciones por IP. */
   codeIpRateLimiter: RateLimiter;
   codeEmailRateLimiter: RateLimiter;
@@ -77,6 +78,7 @@ export function createCustomerAuthService(deps: CustomerAuthDeps) {
       const parsed = requestCodeBodySchema.safeParse(body);
       if (!parsed.success) return { status: "invalid" };
       const { email, turnstileToken, website } = parsed.data;
+      if (deps.captcha && !turnstileToken) return { status: "invalid" };
       if (website) return { status: "sent" };
 
       const limits = await Promise.all([
@@ -88,7 +90,7 @@ export function createCustomerAuthService(deps: CustomerAuthDeps) {
         return { status: "rateLimited", retryAfter: secondsUntil(blocked.reset, now().getTime()) };
       }
 
-      if (!(await deps.captcha.verify(turnstileToken, ip))) {
+      if (deps.captcha && !(await deps.captcha.verify(turnstileToken ?? "", ip))) {
         return { status: "verificationFailed" };
       }
 

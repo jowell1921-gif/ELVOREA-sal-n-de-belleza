@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import type { ResolvedImage } from "@/lib/images";
+import { coverScale, scaleSizes, type ResolvedImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 import { ImagePlaceholder } from "./image-placeholder";
@@ -44,7 +44,9 @@ export function ImageView({
           src={image.src}
           alt={image.alt}
           fill
-          sizes={sizes}
+          // Si la foto se recorta para cubrir el hueco, se pinta más ancha que él: se pide una
+          // versión proporcionalmente mayor para que no se vea blanda (E-023).
+          sizes={scaleSizes(sizes, coverScale(image))}
           priority={priority}
           quality={PHOTO_QUALITY}
           className={cn("object-cover", imageClassName)}

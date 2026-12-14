@@ -55,7 +55,7 @@ const legalNotice: LegalSection[] = [
   {
     heading: "Propiedad intelectual",
     blocks: [
-      "El diseño, el código y los textos de esta web pertenecen a su titular. Las imágenes han sido generadas con herramientas de inteligencia artificial para esta demostración y no representan a personas, trabajos ni instalaciones reales. No se permite su reproducción con fines comerciales sin autorización.",
+      "El diseño, el código y los textos de esta web pertenecen a su titular. Las imágenes se han generado con herramientas de inteligencia artificial para esta demostración o proceden de bancos de imágenes de uso libre, y no representan trabajos ni instalaciones reales del salón. No se permite su reproducción con fines comerciales sin autorización.",
     ],
   },
   {

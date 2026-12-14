@@ -23,7 +23,14 @@ const body: ContactRequestBody = {
   turnstileToken: "valid",
 };
 
-function setup(overrides: { captchaOk?: boolean; failCreate?: boolean; failMail?: boolean } = {}) {
+function setup(
+  overrides: {
+    captchaOk?: boolean;
+    failCreate?: boolean;
+    failMail?: boolean;
+    appChannel?: boolean;
+  } = {},
+) {
   const saved: NewContactMessage[] = [];
   const repository: ContactRepository = {
     existsRecentDuplicate: vi.fn(async (key: string, since: Date) =>
@@ -46,7 +53,7 @@ function setup(overrides: { captchaOk?: boolean; failCreate?: boolean; failMail?
     repository,
     mailer,
     notificationEmail: "salon@example.com",
-    captcha: { verify: async () => overrides.captchaOk ?? true },
+    captcha: overrides.appChannel ? null : { verify: async () => overrides.captchaOk ?? true },
     ipRateLimiter: createMemoryRateLimiter({ name: "ip", requests: 5, windowSeconds: 600 }, clock),
     emailRateLimiter: createMemoryRateLimiter(
       { name: "mail", requests: 3, windowSeconds: 3600 },
@@ -99,6 +106,14 @@ describe("servicio de contacto", () => {
     const { service, saved } = setup({ captchaOk: false });
     expect((await service.submit({ body, ip: null })).status).toBe("verificationFailed");
     expect(saved).toHaveLength(0);
+  });
+
+  it("en la web exige el token anti-bots; la app nativa no lo necesita (D1)", async () => {
+    const withoutToken = { ...body, turnstileToken: undefined };
+    expect((await ctx.service.submit({ body: withoutToken, ip: null })).status).toBe("invalid");
+    const app = setup({ appChannel: true });
+    expect((await app.service.submit({ body: withoutToken, ip: null })).status).toBe("success");
+    expect(app.saved).toHaveLength(1);
   });
 
   it("limita los envíos por correo e indica cuándo reintentar", async () => {

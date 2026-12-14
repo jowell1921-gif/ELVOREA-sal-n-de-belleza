@@ -4,7 +4,7 @@ _Última actualización: 2026-12-07_
 
 ## Fase actual
 
-**Fase 5 — Beauty Club y «Mi cuenta»:** implementada y verificada; pendiente de aprobación del propietario. Decisión E-019 (D1–D5).
+**Fase 5 — Beauty Club y «Mi cuenta»** (E-019) y **Fase 5B — API `/api/v1` para la app móvil** (E-021): implementadas y verificadas; pendientes de aprobación del propietario. Antes de la 5B se retiraron la sección «Equipo» y las imágenes fuera de la galería (E-020).
 
 ## Fases cerradas
 
@@ -13,6 +13,18 @@ _Última actualización: 2026-12-07_
 - **Fase 2** (aprobada el 2026-12-06): servicios, equipo, galería, contacto, legales, cookies y SEO. Decisiones E-008 a E-010.
 - **Fase 3** (aprobada el 2026-12-07): PostgreSQL + Prisma, contacto real, panel con Supabase Auth + TOTP. Decisiones E-011 a E-015. Verificado con Supabase y Resend reales: cuenta de propietario creada y aviso de contacto recibido.
 - **Fase 4** (aprobada el 2026-12-07): reservas con disponibilidad en servidor, acceso por código, correos y agenda en el panel. Decisiones E-016 y E-017.
+
+## Fase 5B: qué está hecho
+
+| Área                                                                                                                                                                                                                  | Estado |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| API REST `/api/v1` con 17 operaciones: salón, catálogo, profesionales, galería, club, acceso por código, disponibilidad, reserva con `Idempotency-Key`, «Mi cuenta» (perfil, anulación, club, eliminación) y contacto | ✅     |
+| Formato único de error con catálogo de códigos, `X-Request-Id`, `Retry-After` y 404 propio para rutas desconocidas                                                                                                    | ✅     |
+| Acceso de la app con token Bearer; canal `app` sin captcha y con límites más estrictos (la web sigue con Turnstile)                                                                                                   | ✅     |
+| Lógica de «Mi cuenta» extraída a `account-service.ts`, compartida por la web y la API                                                                                                                                 | ✅     |
+| Contrato `docs/api/openapi.json` y `docs/flutter/errores.md` generados desde el código (`npm run docs:api`), con prueba de sincronía                                                                                  | ✅     |
+| Guía `docs/flutter/` (integración, reglas de negocio y ejemplos reales enmascarados)                                                                                                                                  | ✅     |
+| Prueba de consumidor independiente (`tests/e2e/api-v1.spec.ts`): todas las operaciones validadas con ajv contra el contrato                                                                                           | ✅     |
 
 ## Fase 5: qué está hecho
 
@@ -26,6 +38,13 @@ _Última actualización: 2026-12-07_
 | `/beauty-club` pública con datos vivos (regenerada al guardar en el panel y cada hora; aviso si la base de datos falla)                                                                                                                                      | ✅     |
 | Panel `/admin/beauty-club` (solo propietario, `club:manage`): ventana, programa activo, antelación de anulación, niveles y beneficios (crear, editar, aprobar, eliminar). Nivel del cliente en el detalle de la cita                                         | ✅     |
 | «Mi cuenta» en la cabecera y el menú móvil; política de privacidad ampliada (versión 2026-12-07.2)                                                                                                                                                           | ✅     |
+
+## Verificación realizada (Fase 5B)
+
+- `typecheck`, `lint` y `format:check` sin errores.
+- `npm test`: 192 pruebas en 31 archivos (nuevas, además de las de imágenes de E-023: canal sin captcha en acceso y contacto, sincronía del contrato, una ruta por operación).
+- `npm run test:db`: 34 pruebas (las de «Mi cuenta» siguen pasando tras extraer el servicio).
+- `npm run test:e2e` (2026-12-14, con 2 procesos para no agotar la memoria del equipo): 141 superadas y 6 omitidas a propósito, en móvil, tablet y escritorio. Incluye la prueba de consumidor de la API (todas las operaciones validadas contra el contrato), que solo se ejecuta en escritorio.
 
 ## Verificación realizada (Fase 5)
 
@@ -78,7 +97,8 @@ _Última actualización: 2026-12-07_
 - **Correo:** sin `RESEND_API_KEY` los correos (también el código de acceso) solo se muestran en la consola. Sin dominio propio, Resend solo entrega a la dirección de la cuenta (E-005).
 - **Borrado automático de mensajes a los 12 meses:** manual por ahora; automático con la tarea programada de la Fase 10 (P-002).
 - **Pausa de Supabase Free:** pendiente (P-001, Fase 10). Con E-011 la web pública no se ve afectada; el contacto y el panel sí.
-- **Imágenes:** 14 de 31 integradas (hero, salón, Beauty Club, 5 portadas de servicio y 6 piezas de galería; algunas repetidas a la espera de más imágenes). El resto muestra el marcador de diseño (`IMAGE_ASSETS.md`, apartado «Estado de entrega»).
+- **Imágenes:** todos los huecos tienen foto (E-022), todas en `public/images/gallery/`: 6 generadas con IA (la primera de la Home, `clienta-gafas-salon`, muestra logotipos de Nike y Apple, por decisión del propietario) y 9 de Pexels. Fotos de Pexels en alta definición (3200 px, E-023); las generadas con IA solo existen a 1456 px. Peluquería masculina y Barbería comparten foto (decisión del propietario).
+- **Equipo:** sección y página retiradas (E-020); los profesionales siguen en la reserva.
 - **Datos legales del titular:** pendientes en `src/content/legal.ts`. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
 - **Lighthouse:** aún no medido formalmente (Fase 9).
 - **Beauty Challenge:** página «en preparación» (Fase 6).
@@ -88,10 +108,12 @@ _Última actualización: 2026-12-07_
 - **Gestión de servicios, profesionales, horarios y cierres desde el panel:** Fase 8. Hasta entonces se editan en `src/content/` y se cargan con `npm run db:seed`.
 - **Cambiar la hora de una cita:** se anula y se reserva otra (o se pide al salón); no hay reprogramación directa.
 - **Docker Desktop en Windows:** si deja de responder, cerrar sus procesos, ejecutar `wsl --shutdown` y volver a abrirlo.
+- **App móvil:** la app no usa captcha; la atestación (Play Integrity / App Attest) queda para la Fase 10. El token de la app no se renueva: a los 30 días se pide un código nuevo.
 - **Git:** repositorio en GitHub (`jowell1921-gif/ELVOREA-sal-n-de-belleza`), rama `main`.
 
 ## Próximos pasos
 
-1. Aprobación de la Fase 5 por el propietario (y aprobar en el panel los beneficios que quiera publicar).
+1. Aprobación de las Fases 5 y 5B por el propietario (y aprobar en el panel los beneficios que quiera publicar).
 2. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
-3. Fase 6: Beauty Challenge.
+3. Fase 6: Beauty Challenge (con su operación en `/api/v1`).
+4. App Flutter (proyecto aparte) sobre `docs/api/openapi.json` y `docs/flutter/`.

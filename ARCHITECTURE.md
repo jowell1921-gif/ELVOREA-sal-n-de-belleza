@@ -109,6 +109,20 @@ modules/admin/club/         Esquemas y Server Actions del panel del club (permis
 
 El nivel nunca se guarda: se calcula en cada consulta a partir de las citas COMPLETED (solo las marca el salón), así el navegador no puede alterarlo. Las acciones de «Mi cuenta» leen el correo de la sesión verificada (cookie `elvorea_session`), nunca del formulario. `/beauty-club` se regenera con `revalidatePath` al guardar en el panel.
 
+## API para la app móvil (`/api/v1`, Fase 5B, E-021)
+
+```
+app/api/v1/**/route.ts      Solo conectan cada ruta con su operación
+modules/api/http.ts         apiRoute: X-Request-Id, token Bearer, JSON con límite y formato único de error
+modules/api/errors.ts       Catálogo de códigos de error (fuente única del servidor, el contrato y la guía)
+modules/api/v1/contract.ts  Esquemas Zod de peticiones y respuestas
+modules/api/v1/handlers.ts  Traducción HTTP ↔ servicios existentes (sin reglas propias)
+modules/api/v1/openapi.ts   Lista de operaciones; genera docs/api/openapi.json y docs/flutter/errores.md
+modules/account/account-service.ts   Reglas de «Mi cuenta», compartidas por las Server Actions y la API
+```
+
+La app se identifica con `Authorization: Bearer` (misma tabla de sesiones que la web, sin cookies). Los servicios de acceso y contacto tienen dos canales: `web` (con Turnstile) y `app` (sin captcha, con límites más estrictos). Las fases 6 y 7 añaden sus operaciones a v1; los cambios incompatibles irían en v2.
+
 ## Panel (`/admin`, E-014)
 
 Supabase Auth con contraseña + TOTP. `requireAdmin(permiso)` comprueba en cada página y acción: sesión `aal2`, alta activa en `admin_users` y permiso del rol (`src/modules/admin/access.ts`). Cabeceras `noindex` y `no-store`. Las cuentas se gestionan con `npm run admin:user`. Secciones: resumen (citas de hoy y solicitudes pendientes), agenda de citas, mensajes, Beauty Club (solo propietario) y cuenta. La navegación oculta lo que el rol no puede usar.

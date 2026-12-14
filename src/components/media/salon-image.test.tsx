@@ -26,11 +26,10 @@ describe("SalonImage", () => {
 describe("ImageView con imagen disponible", () => {
   it("muestra la foto y respeta el punto de interés del recorte", () => {
     const image = resolveImage("services.tratamientos-capilares", {
-      "services/service-tratamientos-capilares":
-        "/images/services/service-tratamientos-capilares.webp",
+      "gallery/gallery-04": "/images/gallery/gallery-04.webp",
     });
     render(<ImageView image={image} sizes="100vw" />);
     const photo = screen.getByRole("img", { name: image.alt });
-    expect(photo.style.objectPosition).toBe("15% 50%");
+    expect(photo.style.objectPosition).toBe("25% 50%");
   });
 });

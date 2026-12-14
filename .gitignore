@@ -65,3 +65,6 @@ backups/
 
 # Capturas y registros del navegador automatizado (revisión visual)
 .playwright-mcp/
+
+# Originales de las fotos (pesados; en la web se sirven las versiones WebP)
+/imagenes-originales/

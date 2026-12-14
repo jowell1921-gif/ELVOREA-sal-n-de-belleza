@@ -25,7 +25,6 @@ test.describe("Home", () => {
     for (const title of [
       "Un salón sin secciones para él o para ella",
       "De la carta",
-      "Quién te atiende",
       "Cortes, color y detalles",
       "Beauty Club",
       "Beauty Advisor, tu asesor de belleza",
@@ -100,8 +99,8 @@ test.describe("Menú móvil", () => {
     await page.goto("/");
 
     await page.getByRole("button", { name: "Abrir menú" }).click();
-    await page.getByRole("dialog", { name: "Menú" }).getByRole("link", { name: "Equipo" }).click();
-    await expect(page).toHaveURL(/\/equipo$/);
+    await page.getByRole("dialog", { name: "Menú" }).getByRole("link", { name: "Galería" }).click();
+    await expect(page).toHaveURL(/\/galeria$/);
     await expect(page.getByRole("dialog", { name: "Menú" })).toBeHidden();
   });
 });

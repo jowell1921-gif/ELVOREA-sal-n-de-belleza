@@ -21,18 +21,34 @@ export const CUSTOMER_AUTH_RATE_LIMITS = {
   verifyPerIp: { name: "customer-verify:ip", requests: 30, windowSeconds: 10 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
-let service: CustomerAuthService | undefined;
+/**
+ * Límites de la app nativa (E-021, D1): sin captcha, así que más estrictos y con contadores propios.
+ * El código solo llega al dueño del correo; lo que se frena es el envío masivo de correos.
+ */
+export const CUSTOMER_AUTH_APP_RATE_LIMITS = {
+  codePerIp: { name: "app-customer-code:ip", requests: 5, windowSeconds: 10 * 60 },
+  codePerEmail: { name: "app-customer-code:email", requests: 3, windowSeconds: 60 * 60 },
+  verifyPerIp: { name: "app-customer-verify:ip", requests: 20, windowSeconds: 10 * 60 },
+} satisfies Record<string, RateLimitRule>;
 
-export function getCustomerAuthService(): CustomerAuthService {
-  if (service) return service;
+const services: Partial<Record<"web" | "app", CustomerAuthService>> = {};
+
+/**
+ * Servicio de acceso de clientes. `web`: con Turnstile (rutas de la web, cookie). `app`: sin captcha
+ * y con límites más estrictos (API /api/v1, token Bearer). Misma tabla de códigos y sesiones.
+ */
+export function getCustomerAuthService(channel: "web" | "app" = "web"): CustomerAuthService {
+  const cached = services[channel];
+  if (cached) return cached;
   const env = getServerEnv();
-  service = createCustomerAuthService({
+  const limits = channel === "web" ? CUSTOMER_AUTH_RATE_LIMITS : CUSTOMER_AUTH_APP_RATE_LIMITS;
+  const created = createCustomerAuthService({
     repository: createPrismaCustomerAuthRepository(getPrisma()),
     mailer: getMailer(),
-    captcha: createTurnstileVerifier(env.TURNSTILE_SECRET_KEY),
-    codeIpRateLimiter: getRateLimiter(CUSTOMER_AUTH_RATE_LIMITS.codePerIp),
-    codeEmailRateLimiter: getRateLimiter(CUSTOMER_AUTH_RATE_LIMITS.codePerEmail),
-    verifyIpRateLimiter: getRateLimiter(CUSTOMER_AUTH_RATE_LIMITS.verifyPerIp),
+    captcha: channel === "web" ? createTurnstileVerifier(env.TURNSTILE_SECRET_KEY) : null,
+    codeIpRateLimiter: getRateLimiter(limits.codePerIp),
+    codeEmailRateLimiter: getRateLimiter(limits.codePerEmail),
+    verifyIpRateLimiter: getRateLimiter(limits.verifyPerIp),
     // Mismo secreto del servidor que las huellas de IP; el prefijo «login-code:» separa los usos.
     hmac: (value) => hashIp(value, env.IP_HASH_SECRET),
     sha256,
@@ -42,5 +58,6 @@ export function getCustomerAuthService(): CustomerAuthService {
     randomToken: () => randomBytes(32).toString("base64url"),
     reportError,
   });
-  return service;
+  services[channel] = created;
+  return created;
 }

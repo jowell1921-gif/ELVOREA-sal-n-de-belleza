@@ -21,13 +21,6 @@ export const routes = {
     phase: 2,
     summary: "La carta completa de servicios, con duración, precio y profesionales de cada uno.",
   },
-  team: {
-    href: "/equipo",
-    label: "Equipo",
-    ready: true,
-    phase: 2,
-    summary: "Los perfiles de cada profesional y los servicios que realiza.",
-  },
   gallery: {
     href: "/galeria",
     label: "Galería",
@@ -89,7 +82,7 @@ export const routes = {
 export type RouteKey = keyof typeof routes;
 
 /** Navegación principal (cabecera y menú móvil). La reserva va aparte, como botón. */
-export const mainNavigation: RouteKey[] = ["services", "team", "gallery", "club", "contact"];
+export const mainNavigation: RouteKey[] = ["services", "gallery", "club", "contact"];
 
 export const legalNavigation: RouteKey[] = ["privacy", "cookies", "legalNotice"];
 

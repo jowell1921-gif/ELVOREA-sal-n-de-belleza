@@ -3,8 +3,8 @@ import { z } from "zod";
 import { imageRegistry } from "./images";
 
 /**
- * Galería de la demo. Las imágenes se generan con IA (IMAGE_ASSETS.md): NO son trabajos reales del
- * salón, y la página lo indica.
+ * Galería de la demo: imágenes generadas con IA y fotografías de banco libre (IMAGE_ASSETS.md). NO
+ * son trabajos reales del salón, y la página lo indica.
  */
 export const galleryCategories = [
   { slug: "peinados", label: "Peinados" },
@@ -38,26 +38,27 @@ export const galleryItems = z.array(galleryItemSchema).parse([
     caption: "Mechas rubias sobre melena al hombro",
   },
   { imageKey: "gallery.02", category: "cortes", caption: "Degradado bajo con barba perfilada" },
-  { imageKey: "gallery.03", category: "cortes", caption: "Corte clásico con raya al lado" },
+  {
+    imageKey: "gallery.03",
+    category: "peinados",
+    caption: "Melena larga con ondas y mucho brillo",
+  },
   { imageKey: "gallery.04", category: "tratamientos", caption: "Lavado con masaje capilar" },
   { imageKey: "gallery.05", category: "peinados", caption: "Trenzas de raíz largas" },
-  { imageKey: "gallery.06", category: "coloraciones", caption: "Rubio frío con raíz difuminada" },
-  { imageKey: "gallery.07", category: "peinados", caption: "Ondas al agua para evento de noche" },
-  { imageKey: "gallery.08", category: "unas", caption: "Manicura francesa en almendra corta" },
+  {
+    imageKey: "gallery.06",
+    category: "peinados",
+    caption: "Preparación del peinado frente al espejo",
+  },
+  { imageKey: "gallery.07", category: "cortes", caption: "Ajuste de un bob corto y rubio" },
+  {
+    imageKey: "gallery.08",
+    category: "cortes",
+    caption: "Revisión de la media melena antes del corte",
+  },
   {
     imageKey: "gallery.09",
-    category: "tratamientos",
-    caption: "Brillo tras un ritual de hidratación",
-  },
-  { imageKey: "gallery.10", category: "tratamientos", caption: "Lifting de pestañas natural" },
-  {
-    imageKey: "gallery.11",
-    category: "transformaciones",
-    caption: "De melena larga a pixie texturizado (antes y después)",
-  },
-  {
-    imageKey: "gallery.12",
-    category: "transformaciones",
-    caption: "De castaño oscuro a balayage miel (antes y después)",
+    category: "peinados",
+    caption: "Recogido en el tocador, con luz de aro",
   },
 ]);

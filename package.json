@@ -27,7 +27,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:new-migration": "node scripts/new-migration.mjs",
     "test:db": "vitest run --config vitest.db.config.mts",
-    "admin:user": "node scripts/admin-user.mjs"
+    "admin:user": "node scripts/admin-user.mjs",
+    "docs:api": "tsx scripts/export-api-docs.ts"
   },
   "engines": {
     "node": ">=22.19"
@@ -65,6 +66,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.1.9",

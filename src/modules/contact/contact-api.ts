@@ -16,7 +16,8 @@ export const CONTACT_MAX_BODY_BYTES = 16 * 1024;
  */
 export const contactRequestBodySchema = contactSchema.extend({
   website: z.string().max(500).optional(),
-  turnstileToken: z.string().min(1).max(2048),
+  /** Obligatorio en la web; la app nativa no lo envía (E-021, D1). */
+  turnstileToken: z.string().min(1).max(2048).optional(),
 });
 
 export type ContactRequestBody = z.input<typeof contactRequestBodySchema>;

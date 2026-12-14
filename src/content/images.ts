@@ -9,6 +9,9 @@
  * - Las especificaciones visuales y los prompts están en `IMAGE_ASSETS.md`.
  *
  * Mientras un archivo no existe, la web muestra un marcador de diseño (nunca una imagen rota).
+ *
+ * Todas las fotografías entregadas viven en `public/images/gallery/` (decisión del propietario,
+ * E-022): cada hueco de la web apunta a una de ellas, así ninguna se duplica en disco.
  */
 export type ImageEntry = {
   file: string;
@@ -24,30 +27,35 @@ const landscape = { width: 1800, height: 1200 } as const; // 3:2
 
 export const imageRegistry = {
   "hero.main": {
-    file: "hero/hero-main",
-    alt: "Clienta de perfil con melena larga, oscura y ondulada, sentada en el salón",
+    file: "gallery/clienta-gafas-salon",
+    alt: "Clienta con gafas y melena castaña sentada en un sillón del salón ELVOREA",
     width: 1600,
     height: 2000,
+    focus: "52% 50%",
   },
   "salon.interior": {
-    file: "salon/salon-interior",
-    alt: "Interior del salón: tocadores con espejos en arco, sillones negros y detalles dorados",
+    file: "gallery/salon-espacio-abierto",
+    alt: "Estilista y clienta junto a un tocador con luces en un salón luminoso de tonos rosados",
     ...portrait,
+    focus: "38% 50%",
   },
   "salon.detail": {
-    file: "salon/salon-detail",
-    alt: "Detalle de herramientas de peluquería sobre una encimera de piedra clara",
+    file: "gallery/gallery-08",
+    alt: "Peluquera revisando la media melena de una clienta con capa antes del corte",
     ...square,
+    focus: "65% 50%",
   },
   "beauty.club": {
-    file: "beauty/beauty-club",
-    alt: "El salón en plena actividad: manicura, corte, lavado y recepción",
+    file: "gallery/corte-rizos",
+    alt: "Clienta sonriente con melena rizada corta mientras la peluquera revisa el corte",
     ...portrait,
+    focus: "33% 45%",
   },
   "beauty.advisor": {
-    file: "beauty/beauty-advisor",
-    alt: "Muestras de color de cabello y productos sobre una mesa de consulta",
+    file: "gallery/gallery-06",
+    alt: "Clienta con chaqueta oscura frente al espejo mientras le preparan el peinado",
     ...square,
+    focus: "62% 50%",
   },
   // Equipo (ficticio)
   "team.lucia-ferrer": {
@@ -69,51 +77,53 @@ export const imageRegistry = {
   "team.sara-molina": { file: "team/team-sara-molina", alt: "Retrato de Sara Molina", ...portrait },
   // Portadas de categorías de servicio
   "services.peluqueria-femenina": {
-    file: "services/service-peluqueria-femenina",
-    alt: "Estilista cortando una melena a la altura de los hombros",
+    file: "gallery/gallery-07",
+    alt: "Peluquera ajustando un bob corto y rubio frente al espejo",
     ...portrait,
-    focus: "60% 50%",
+    focus: "50% 35%",
   },
   "services.peluqueria-masculina": {
-    file: "services/service-peluqueria-masculina",
-    alt: "Cliente con corte clásico peinado de lado",
+    file: "gallery/gallery-02",
+    alt: "Degradado masculino con barba perfilada",
     ...portrait,
   },
   "services.coloracion": {
-    file: "services/service-coloracion",
-    alt: "Melena con mechas rubias vista de espaldas",
+    file: "gallery/gallery-01",
+    alt: "Melena a la altura del hombro con mechas rubias, vista de espaldas",
     ...portrait,
     focus: "57% 50%",
   },
   "services.tratamientos-capilares": {
-    file: "services/service-tratamientos-capilares",
+    file: "gallery/gallery-04",
     alt: "Lavado con masaje capilar en el lavacabezas",
     ...portrait,
-    focus: "15% 50%",
+    focus: "25% 50%",
   },
   "services.barberia": {
-    file: "services/service-barberia",
-    alt: "Cliente con degradado corto y barba perfilada",
+    file: "gallery/gallery-02",
+    alt: "Degradado masculino con barba perfilada",
     ...portrait,
   },
   "services.manicura-pedicura": {
-    file: "services/service-manicura-pedicura",
-    alt: "Manicura en tonos nude",
+    file: "gallery/pedicura",
+    alt: "Pedicura: la profesional trabaja las uñas del pie de un cliente",
     ...portrait,
+    focus: "45% 60%",
   },
   "services.estetica-facial": {
-    file: "services/service-estetica-facial",
-    alt: "Tratamiento facial con mascarilla",
+    file: "gallery/tratamiento-facial",
+    alt: "Masaje facial relajante con la clienta tumbada en la camilla",
     ...portrait,
   },
   "services.maquillaje": {
-    file: "services/service-maquillaje",
-    alt: "Maquillaje natural de evento",
+    file: "gallery/gallery-09",
+    alt: "Maquilladora trabajando en el tocador con luz de aro, en blanco y negro",
     ...portrait,
+    focus: "40% 50%",
   },
   "services.tratamientos-belleza": {
-    file: "services/service-tratamientos-belleza",
-    alt: "Lifting de pestañas en proceso",
+    file: "gallery/cejas-pestanas",
+    alt: "Profesional de cejas y pestañas junto a su clienta frente a un espejo con luces",
     ...portrait,
   },
   // Galería (vista previa de la Home; la galería completa llega en la Fase 2)
@@ -129,9 +139,9 @@ export const imageRegistry = {
     ...square,
   },
   "gallery.03": {
-    file: "gallery/gallery-03",
-    alt: "Cliente con corte clásico peinado de lado y gafas",
-    ...square,
+    file: "gallery/gallery-melena-ondas",
+    alt: "Clienta de perfil con melena larga, oscura y ondulada, sentada en el salón",
+    ...portrait,
   },
   "gallery.04": {
     file: "gallery/gallery-04",
@@ -140,26 +150,28 @@ export const imageRegistry = {
     focus: "25% 50%",
   },
   "gallery.05": { file: "gallery/gallery-05", alt: "Trenzas de raíz largas", ...portrait },
-  // Galería completa (Fase 2)
+  // Galería completa: fotografías de banco de imágenes libre (IMAGE_ASSETS.md, «Procedencia»)
   "gallery.06": {
     file: "gallery/gallery-06",
-    alt: "Rubio frío con raíz difuminada",
-    ...portrait,
+    alt: "Clienta con chaqueta oscura frente al espejo mientras le preparan el peinado",
+    ...landscape,
   },
   "gallery.07": {
     file: "gallery/gallery-07",
-    alt: "Ondas al agua de estilo clásico",
-    ...portrait,
+    alt: "Peluquera ajustando un bob corto y rubio frente al espejo",
+    width: 1334,
+    height: 2000,
   },
   "gallery.08": {
     file: "gallery/gallery-08",
-    alt: "Manicura francesa en uñas almendradas cortas",
-    ...square,
+    alt: "Peluquera revisando la media melena de una clienta con capa antes del corte",
+    ...landscape,
+    focus: "65% 50%",
   },
   "gallery.09": {
     file: "gallery/gallery-09",
-    alt: "Melena larga, oscura y ondulada, con mucho brillo",
-    ...portrait,
+    alt: "Recogido en el tocador con luz de aro, en blanco y negro",
+    ...landscape,
   },
   "gallery.10": {
     file: "gallery/gallery-10",

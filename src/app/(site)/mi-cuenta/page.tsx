@@ -17,15 +17,13 @@ import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { salon } from "@/content/salon";
 import { formatDuration, formatPrice } from "@/lib/format";
-import { reportError } from "@/lib/server/observability";
 import { signOutAction } from "@/modules/account/account-actions";
 import type { AccountAppointment } from "@/modules/account/account-repository";
 import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
-import { accountRepository, getCancellationHours } from "@/modules/account/server";
+import { canCancel, getAccountView } from "@/modules/account/account-service";
 import { getAccountEmail } from "@/modules/account/session";
 import { formatLocalDateLong } from "@/modules/booking/booking-format";
 import { minutesToTime, toLocalDate, toLocalMinutes } from "@/modules/booking/zoned-time";
-import { getCustomerMembership } from "@/modules/club/server";
 
 export const metadata: Metadata = {
   title: "Mi cuenta",
@@ -101,7 +99,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/mi-cuent
   }
 
   const now = new Date();
-  const overview = await accountRepository().getOverview(email, now);
+  const overview = await getAccountView(email, now);
 
   if (!overview) {
     return (
@@ -126,26 +124,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/mi-cuent
     );
   }
 
-  const { profile, upcoming, history } = overview;
-  const [cutoffHours, club] = await Promise.all([
-    getCancellationHours(),
-    getCustomerMembership(profile.id, now).catch((error: unknown) => {
-      reportError(error, { step: "account.membership" });
-      return null;
-    }),
-  ]);
-  const canCancel = (startsAt: Date) =>
-    startsAt.getTime() - now.getTime() >= cutoffHours * 3_600_000;
-
+  const { profile, upcoming, history, club, cancellationHours: cutoffHours } = overview;
   const clubTiers = club?.program.tiers ?? [];
-  const reachedBenefits = club
-    ? clubTiers
-        .filter((tier) => club.membership.visitsInWindow >= tier.minVisits)
-        .flatMap((tier) => tier.benefits)
-    : [];
-  const nextBenefits = club?.membership.next
-    ? (clubTiers.find((tier) => tier.code === club.membership.next?.tier.code)?.benefits ?? [])
-    : [];
+  const reachedBenefits = club?.benefits ?? [];
+  const nextBenefits = club?.nextTierBenefits ?? [];
 
   return (
     <>
@@ -249,7 +231,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/mi-cuent
                         : "Pendiente de confirmar por el salón"}
                     </p>
                   </div>
-                  {canCancel(appointment.startsAt) ? (
+                  {canCancel(appointment, now, cutoffHours) ? (
                     <CancelAppointmentForm
                       id={appointment.id}
                       label={`la cita de ${appointment.serviceName} del ${when(appointment.startsAt)}`}

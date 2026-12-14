@@ -135,6 +135,73 @@ Formato: `### E-NNN · Título`, con fecha, estado y motivo.
 - **Por qué sustituye a la versión anterior:** la anterior usaba `animation-timeline: view()`, que solo animaba un desplazamiento y no funciona en Firefox. La nueva da el mismo efecto en todos los navegadores.
 - **Sin coste de accesibilidad ni de rendimiento:** con «reducir movimiento» o sin JavaScript, todo se ve desde el principio. Lo que ya está en pantalla al cargar no se oculta (sin parpadeos ni efecto en el LCP). Sin dependencias nuevas.
 
+### E-020 · Retirada de la sección «Equipo» y galería solo con imágenes entregadas (2026-12-07)
+
+- **Decisión del propietario:** se eliminan la sección de la Home y la página `/equipo` (con su enlace en el
+  menú y el sitemap). Los profesionales **siguen existiendo** en los datos y en la reserva (paso «Elige
+  profesional»); en la carta de servicios, su nombre lleva a la reserva con servicio y profesional ya elegidos.
+- La web solo muestra imágenes en la galería; el resto de huecos, el marcador de diseño. La galería pasa a 9
+  piezas y sus filtros solo muestran categorías con imágenes.
+- Las fotografías de banco de uso libre se aceptan como excepción a §6 del encargo, con su procedencia anotada
+  en `IMAGE_ASSETS.md`.
+- **Ojo con las cachés:** si una imagen cambia de contenido, cambia también su nombre de archivo; el optimizador
+  de Next y la CDN guardan la versión anterior por URL.
+
+### E-021 · API `/api/v1` compartida con la app móvil (Fase 5B, 2026-12-07)
+
+- **Qué:** la futura app Flutter (tema oscuro, solo clientes) usa el mismo backend que la web, mediante
+  una API REST versionada en `src/app/api/v1/`. Sigue el patrón probado en FORNEA: formato único de error
+  `{ error: { code, message, details?, requestId } }` con cabecera `X-Request-Id`, `operationId` estables,
+  contrato `docs/api/openapi.json` **generado desde Zod** (`npm run docs:api`) y guía en `docs/flutter/`.
+- **Por qué:** una sola fuente de reglas. Los manejadores de la API solo traducen HTTP; reutilizan los
+  servicios de la web. La lógica de «Mi cuenta» pasa a `modules/account/account-service.ts`, que usan a la
+  vez las Server Actions y la API.
+- **D1 · Sin captcha en la app:** Turnstile no existe en apps nativas. Los servicios de acceso y contacto
+  aceptan `captcha: null` (canal `app`), con límites propios y más estrictos, además de la espera de 60 s
+  entre códigos. La web sigue exigiendo Turnstile. La atestación de la app (Play Integrity / App Attest)
+  queda para la Fase 10.
+- **D2 · Solo clientes:** el panel del salón sigue siendo solo web.
+- **D3 · Prueba de consumidor:** `tests/e2e/api-v1.spec.ts` recorre todas las operaciones con un cliente
+  que solo conoce el contrato publicado y valida peticiones y respuestas con ajv (dependencias de
+  desarrollo `ajv` y `ajv-formats`). Además, una prueba unitaria falla si `openapi.json` o
+  `docs/flutter/errores.md` no coinciden con el código.
+- **D4 · Versionado:** en v1 solo se añaden campos, operaciones y valores; un cambio incompatible exige
+  `/api/v2`. Las fases 6 y 7 añaden sus operaciones a v1.
+- **Autenticación:** token Bearer (la misma sesión de 30 días que la web; en la base de datos solo su
+  SHA-256). Sin cookies, así que no hay CSRF que proteger.
+
+### E-022 · Fotos repartidas por todos los huecos de la web (2026-12-14)
+
+- **Decisión del propietario:** las fotografías ocupan todos los huecos de imagen (hero, «Un salón sin
+  secciones», «De la carta», Beauty Club, Beauty Advisor y las 9 portadas de servicio); no queda ningún
+  marcador de diseño. El mosaico de la Home sigue con sus 5 fotos y `/galeria` con las 9. Sustituye a la
+  parte de E-020 que dejaba las imágenes solo en la galería.
+- **Una sola carpeta:** todas las fotos viven en `public/images/gallery/`. Cada hueco de
+  `src/content/images.ts` apunta a uno de esos archivos, así una foto que se ve en dos sitios no se
+  duplica en disco. El hueco conserva su proporción de diseño; `focus` decide el recorte.
+- Se añaden 5 fotos de Pexels (licencia de uso libre, también comercial), con autor anotado en
+  `IMAGE_ASSETS.md`.
+- Peluquería masculina y Barbería comparten foto: el propietario no considera necesaria otra.
+- La primera imagen de la Home pasa a ser `clienta-gafas-salon` (antes `corte2.webp`, fuera de Git por los
+  logotipos de Nike), por decisión expresa del propietario; el bob rubio pasa a «Peluquería femenina».
+  Origen de las fotos de banco: Pexels.
+
+### E-023 · Fotos en alta definición (2026-12-14)
+
+- **Problema:** las fotos se veían algo blandas por dos motivos. (1) Se guardaban a 2000 px con calidad 82 y
+  Next las volvía a comprimir. (2) Al recortar una foto apaisada para cubrir un hueco vertical, se pinta más
+  ancha que el hueco, pero el navegador pedía la versión del ancho del hueco (hasta 1,9 veces menor).
+- **Solución:** los maestros se exportan desde los originales a **3200 px de lado mayor y calidad 92**
+  (quien visita nunca los descarga tal cual: next/image sirve AVIF/WebP del tamaño justo, calidad 90). El
+  manifiesto de imágenes guarda además las **dimensiones reales** de cada archivo (leídas de la cabecera,
+  sin dependencias) y `ImageView` multiplica el `sizes` por lo que la foto se amplía al recortarse
+  (`coverScale`, máximo ×3).
+- **Límite:** las 5 fotos generadas con IA solo existen a 1456×1088. Se ven bien en los huecos, pero para
+  verlas nítidas a pantalla completa (vista ampliada de la galería en pantallas grandes) hay que
+  regenerarlas o ampliarlas en origen a 2400 px o más.
+- Tras cambiar el contenido de un archivo sin cambiar su nombre, hay que vaciar `.next/cache/images` en
+  local; en producción el despliegue empieza con la caché vacía.
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

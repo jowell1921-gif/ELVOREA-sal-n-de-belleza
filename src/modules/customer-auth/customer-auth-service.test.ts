@@ -75,7 +75,7 @@ function memoryRepository() {
   };
 }
 
-function setup(options: { captchaOk?: boolean; failMail?: boolean } = {}) {
+function setup(options: { captchaOk?: boolean; failMail?: boolean; appChannel?: boolean } = {}) {
   const store = memoryRepository();
   const sent: { to: string; subject: string; text: string }[] = [];
   let nextCode = "123456";
@@ -88,7 +88,7 @@ function setup(options: { captchaOk?: boolean; failMail?: boolean } = {}) {
         sent.push(email);
       },
     },
-    captcha: { verify: async () => options.captchaOk ?? true },
+    captcha: options.appChannel ? null : { verify: async () => options.captchaOk ?? true },
     codeIpRateLimiter: createMemoryRateLimiter(
       { name: "a", requests: 10, windowSeconds: 600 },
       () => store.now().getTime(),
@@ -148,6 +148,17 @@ describe("pedir un código de acceso", () => {
     ).toBe("sent");
     expect(failing.sent).toHaveLength(0);
     expect(ctx.sent).toHaveLength(0);
+  });
+
+  it("en la web exige el token anti-bots; la app nativa no lo necesita (D1)", async () => {
+    expect(
+      (await ctx.service.requestCode({ body: { email: "ana@correo.es" }, ip: null })).status,
+    ).toBe("invalid");
+    const app = setup({ appChannel: true });
+    expect(
+      (await app.service.requestCode({ body: { email: "ana@correo.es" }, ip: null })).status,
+    ).toBe("sent");
+    expect(app.sent).toHaveLength(1);
   });
 
   it("si el correo no sale, avisa del error sin datos personales en el registro", async () => {

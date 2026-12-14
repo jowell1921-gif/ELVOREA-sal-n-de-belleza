@@ -17,23 +17,35 @@ export const CONTACT_RATE_LIMITS = {
   perEmail: { name: "contact:email", requests: 3, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
-let service: ContactService | undefined;
+/** Límites de la app nativa (sin captcha, E-021 D1): más estrictos y con contadores propios. */
+export const CONTACT_APP_RATE_LIMITS = {
+  perIp: { name: "app-contact:ip", requests: 3, windowSeconds: 10 * 60 },
+  perEmail: { name: "app-contact:email", requests: 2, windowSeconds: 60 * 60 },
+} satisfies Record<string, RateLimitRule>;
 
-/** Raíz de composición: conecta la lógica del contacto con las implementaciones reales. */
-export function getContactService(): ContactService {
-  if (service) return service;
+const services: Partial<Record<"web" | "app", ContactService>> = {};
+
+/**
+ * Raíz de composición: conecta la lógica del contacto con las implementaciones reales. `web` usa
+ * Turnstile; `app` (API /api/v1) no, con límites más estrictos.
+ */
+export function getContactService(channel: "web" | "app" = "web"): ContactService {
+  const cached = services[channel];
+  if (cached) return cached;
   const env = getServerEnv();
-  service = createContactService({
+  const limits = channel === "web" ? CONTACT_RATE_LIMITS : CONTACT_APP_RATE_LIMITS;
+  const created = createContactService({
     repository: createPrismaContactRepository(getPrisma()),
     mailer: getMailer(),
     // Sin buzón configurado (desarrollo), el correo de consola solo registra el asunto.
     notificationEmail: env.SALON_NOTIFICATION_EMAIL ?? "desarrollo@localhost",
-    captcha: createTurnstileVerifier(env.TURNSTILE_SECRET_KEY),
-    ipRateLimiter: getRateLimiter(CONTACT_RATE_LIMITS.perIp),
-    emailRateLimiter: getRateLimiter(CONTACT_RATE_LIMITS.perEmail),
+    captcha: channel === "web" ? createTurnstileVerifier(env.TURNSTILE_SECRET_KEY) : null,
+    ipRateLimiter: getRateLimiter(limits.perIp),
+    emailRateLimiter: getRateLimiter(limits.perEmail),
     hashIp: (ip) => hashIp(ip, env.IP_HASH_SECRET),
     hash: sha256,
     reportError,
   });
-  return service;
+  services[channel] = created;
+  return created;
 }

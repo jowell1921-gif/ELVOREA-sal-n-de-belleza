@@ -19,7 +19,6 @@ async function decideCookies(page: Page, externalMedia: boolean) {
 const PAGES = [
   "/servicios",
   "/servicios/coloracion",
-  "/equipo",
   "/galeria",
   "/contacto",
   "/privacidad",
@@ -47,7 +46,7 @@ test.describe("Calidad de todas las páginas", () => {
   }
 });
 
-test.describe("Servicios y equipo", () => {
+test.describe("Servicios", () => {
   test.beforeEach(async ({ page }) => decideCookies(page, false));
 
   test("de la carta a una categoría con precio, duración y profesionales", async ({ page }) => {
@@ -57,20 +56,13 @@ test.describe("Servicios y equipo", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Barbería" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Afeitado clásico" })).toBeVisible();
     await expect(page.getByText("20 €").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Marco Alonso" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Marco Alonso" }).first()).toHaveAttribute(
+      "href",
+      //reservar?servicio=[a-z-]+&profesional=marco-alonso/,
+    );
     await expect(page.getByRole("link", { name: "Reservar afeitado clásico" })).toHaveAttribute(
       "href",
       "/reservar?servicio=afeitado-clasico",
-    );
-  });
-
-  test("cada perfil enlaza la reserva con su profesional", async ({ page }) => {
-    await page.goto("/equipo");
-    // Un perfil por profesional (cada nombre es un h2 con id «<slug>-name»).
-    await expect(page.locator('h2[id$="-name"]')).toHaveCount(5);
-    await expect(page.getByRole("link", { name: "Reservar con Lucía" })).toHaveAttribute(
-      "href",
-      "/reservar?profesional=lucia-ferrer",
     );
   });
 });
@@ -79,16 +71,16 @@ test.describe("Galería", () => {
   test("filtra y abre la vista ampliada, navegable con teclado", async ({ page }) => {
     await decideCookies(page, false);
     await page.goto("/galeria");
-    await page.getByRole("button", { name: "Transformaciones" }).click();
-    await expect(page.getByRole("button", { name: /^Ampliar/ })).toHaveCount(2);
+    await page.getByRole("button", { name: "Cortes", exact: true }).click();
+    await expect(page.getByRole("button", { name: /^Ampliar/ })).toHaveCount(3);
 
     const first = page.getByRole("button", { name: /^Ampliar/ }).first();
     await first.click();
     const dialog = page.getByRole("dialog", { name: "Imagen ampliada" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("1 de 2")).toBeVisible();
+    await expect(dialog.getByText("1 de 3")).toBeVisible();
     await page.keyboard.press("ArrowRight");
-    await expect(dialog.getByText("2 de 2")).toBeVisible();
+    await expect(dialog.getByText("2 de 3")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
