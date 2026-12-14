@@ -28,6 +28,7 @@
     "db:new-migration": "node scripts/new-migration.mjs",
     "test:db": "vitest run --config vitest.db.config.mts",
     "admin:user": "node scripts/admin-user.mjs",
+    "advisor:smoke": "tsx --env-file=.env.local scripts/advisor-smoke.ts",
     "docs:api": "tsx scripts/export-api-docs.ts"
   },
   "engines": {

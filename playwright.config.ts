@@ -57,6 +57,8 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: "https://e2e-placeholder.supabase.co",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e_placeholder",
       SUPABASE_SECRET_KEY: "",
+      // Beauty Advisor sin clave: las pruebas usan el modo básico y nunca llaman a Gemini.
+      GEMINI_API_KEY: "",
     },
   },
 });

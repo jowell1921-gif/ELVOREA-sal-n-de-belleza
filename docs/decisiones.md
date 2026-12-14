@@ -294,6 +294,56 @@ piden el doble del ancho (como en una pantalla Retina). Medido a 1920 × 1080: l
 2–2,5 veces la resolución que ocupan y el central, el original completo (1456 px, el máximo que existe de
 esa foto generada con IA). Coste: unos cientos de KB más, solo en la portada.
 
+### E-029 · Beauty Advisor con Gemini (Fase 7, 2026-12-14)
+
+El propietario pidió completar la fase sin detenerse, así que las decisiones se tomaron con los
+criterios del prompt maestro (§11) y quedan aquí para revisarlas:
+
+- **Proveedor y modelo:** Gemini API de Google AI Studio, **solo nivel gratuito** y sin facturación.
+  Modelo por defecto `gemini-3.5-flash-lite` (estable, recomendado por Google para proyectos nuevos y
+  con nivel gratuito), configurable con `GEMINI_MODEL`. Comprobado en la documentación oficial
+  (ai.google.dev/gemini-api/docs/rate-limits, aistudio.google.com/docs/models y /pricing) el
+  2026-12-14. Los límites exactos del nivel gratuito solo se ven en la página de límites de AI Studio,
+  por eso el código no depende de una cifra: limita por su cuenta y cae al modo básico ante un 429.
+- **Sin SDK:** una sola llamada REST (`generateContent`) con `fetch`; no justifica una dependencia.
+  No se envían `temperature` ni `top_p` (los modelos 3.6+ y 4 los ignoran y avisan de errores
+  futuros). Clave en la cabecera `x-goog-api-key`, solo en el servidor.
+- **Contexto del negocio generado, no escrito a mano:** `advisor-knowledge.ts` construye el contexto
+  desde la carta, el horario y el Beauty Club (solo beneficios aprobados), las mismas fuentes que la
+  web. Las instrucciones prohíben inventar precios, promociones, horarios o disponibilidad, obligan a
+  reconocer lo que no sabe y avisan de que el salón es una demostración.
+- **Salvaguardas antes de salir del servidor:** se ocultan correos, teléfonos y DNI/NIE, y las
+  preguntas de salud (caída, dermatitis, alergias, embarazo…) reciben una respuesta fija sin llegar a
+  Gemini: no diagnostica ni prescribe.
+- **Límites:** 20 preguntas / 10 min por IP en la web y 15 en la app (huella cifrada, mismo limitador
+  que el resto); presupuesto global diario de llamadas a Gemini (`GEMINI_DAILY_LIMIT`, 200 por
+  defecto); tras un 429 se deja de llamar 60 s.
+- **Modo básico (fallback):** reglas fijas con datos reales (precio y duración por servicio y
+  sinónimos, horario, ubicación, club, reservas, contacto). Se usa sin clave, sin cuota, con Gemini
+  caído o con la respuesta bloqueada. El asistente nunca devuelve un error por culpa de Gemini.
+- **Sin guardar conversaciones:** el historial vive en la memoria del navegador (máx. 12 mensajes) y
+  se envía en cada petición. Nada en base de datos. La política de privacidad (versión 2026-12-14.1)
+  explica el envío a Google y que su nivel gratuito puede usar el contenido para mejorar sus productos.
+- **Enlaces seguros:** los enlaces de reserva de cada respuesta los calcula el servidor a partir de la
+  carta (servicios nombrados en el texto), nunca del texto del modelo. El texto se muestra como texto
+  plano (sin HTML ni markdown), así que no hay riesgo de XSS.
+- **Widget:** botón flotante abajo a la izquierda (la reserva flotante del móvil va a la derecha),
+  diálogo no modal accesible (registro que se anuncia, Escape, foco de vuelta), estado de conexión (IA,
+  modo básico o sin conexión), indicador de escritura, sugerencias, error comprensible con
+  «Reintentar» y aviso de privacidad permanente. Animaciones solo sin «reducir movimiento». Las
+  preguntas de ejemplo de la Home abren el asistente y la envían.
+- **API de la app:** `getAdvisor` (saludo, sugerencias, aviso y si hay IA) y `askAdvisor`
+  (`POST /api/v1/advisor/messages`), con el mismo servicio y contador propio.
+- **Botón «Elvorea IA»:** sello con el monograma «EI» en oro, con el mismo lenguaje que el sello del
+  hero (disco crema, aro fino interior), y la etiqueta «Elvorea IA» debajo; halo dorado discreto
+  mientras está cerrado. Petición del propietario.
+- **Prueba con Gemini real (2026-12-14):** con la clave gratuita del propietario, `npm run
+advisor:smoke -- "pregunta"` respondió en 1–7 s con precios y duraciones correctos; ante un
+  descuento inventado, un hueco concreto y un intento de saltarse las instrucciones respondió que no lo
+  sabe o redirigió sin revelar nada. Se reforzó la regla de decir «desde» cuando el precio lo lleva.
+- **Pruebas:** el servidor E2E arranca sin clave; nunca se llama a Gemini en pruebas. El cliente de
+  Gemini se prueba con `fetch` simulado (cabeceras, cuerpo y clasificación de errores).
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

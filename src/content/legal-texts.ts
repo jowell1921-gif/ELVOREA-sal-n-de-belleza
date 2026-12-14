@@ -7,8 +7,8 @@ import { salon } from "./salon";
 /**
  * Textos legales propios. Describen lo que la web hace DE VERDAD en su estado actual (contacto desde
  * la Fase 3, reservas con acceso por código desde la Fase 4, «Mi cuenta» y Beauty Club desde la
- * Fase 5) y se actualizarán antes de activar el asistente (Fase 7). Recomendado: revisión profesional antes de
- * usarlos en un negocio real.
+ * Fase 5, Beauty Advisor desde la Fase 7). Recomendado: revisión profesional antes de usarlos en
+ * un negocio real.
  */
 
 export type LegalBlock =
@@ -96,16 +96,16 @@ const privacy: LegalSection[] = [
           "Beauty Club: solo si te unes de forma expresa desde «Mi cuenta». Tu nivel se calcula con tus visitas completadas en la ventana del programa (por defecto, 12 meses) y no se guarda: se recalcula cada vez. Se registra la fecha en que te uniste, la versión de esta política y la huella cifrada de tu IP. Puedes salir cuando quieras. Cuando una visita te hace subir de nivel, te avisamos por correo.",
           `Tu decisión sobre las cookies se guarda en tu navegador, en la cookie técnica «${CONSENT_COOKIE}» (ver la política de cookies).`,
           "Si cargas el mapa de la página de contacto, tu navegador se conecta a OpenStreetMap, que recibe tu dirección IP. Solo ocurre si lo permites.",
+          "Beauty Advisor (asistente virtual): solo si escribes en él. Para responder, la pregunta y los mensajes recientes de la conversación se envían a Google (Gemini API) junto con información pública del salón (carta, horario y Beauty Club). Antes de enviarlos, se ocultan los correos, teléfonos y documentos de identidad que escribas, y las preguntas de salud no se envían. La conversación no se guarda en esta web: vive solo en tu navegador y se pierde al recargar la página. Para limitar el número de preguntas se usa la huella cifrada de tu IP. No escribas datos personales ni de salud.",
           "El servidor que aloja la web puede registrar de forma técnica las peticiones (dirección IP, fecha, página) para su funcionamiento y seguridad.",
         ],
       },
-      "El asistente virtual todavía no está activo. Antes de activarlo, esta política se ampliará con la finalidad, la base jurídica, el plazo de conservación y los proveedores de ese tratamiento.",
     ],
   },
   {
     heading: "Base jurídica",
     blocks: [
-      "Los mensajes de contacto, las solicitudes de cita y la participación en el Beauty Club se tratan con tu consentimiento (art. 6.1.a RGPD), que das al enviar el formulario y puedes retirar en cualquier momento. El mapa de OpenStreetMap también se carga con tu consentimiento, que puedes retirar desde «Configurar cookies». La verificación anti-spam y los registros técnicos del alojamiento se basan en el interés legítimo en mantener la web disponible y segura (art. 6.1.f RGPD).",
+      "Los mensajes de contacto, las solicitudes de cita y la participación en el Beauty Club se tratan con tu consentimiento (art. 6.1.a RGPD), que das al enviar el formulario y puedes retirar en cualquier momento. El mapa de OpenStreetMap también se carga con tu consentimiento, que puedes retirar desde «Configurar cookies». Las preguntas al Beauty Advisor se tratan para atender tu petición, que inicias al escribir (art. 6.1.b RGPD, medidas a solicitud del interesado), y puedes dejar de usarlo en cualquier momento. La verificación anti-spam, el límite de preguntas y los registros técnicos del alojamiento se basan en el interés legítimo en mantener la web disponible y segura (art. 6.1.f RGPD).",
     ],
   },
   {
@@ -113,6 +113,7 @@ const privacy: LegalSection[] = [
     blocks: [
       "Los mensajes de contacto se conservan el tiempo necesario para atender la consulta y, como máximo, 12 meses desde su recepción; después se suprimen. Si retiras tu consentimiento o pides la supresión, se borran antes.",
       "Los datos de las reservas se conservan mientras tengas citas activas y, como máximo, 12 meses desde tu última cita; después se suprimen o se anonimizan (se conserva la cita sin ningún dato que te identifique, solo con fines estadísticos). Los códigos de acceso caducan a los 10 minutos y las sesiones, a los 30 días.",
+      "Las conversaciones con el Beauty Advisor no se conservan en esta web. Google puede conservarlas según sus condiciones del servicio gratuito de Gemini API (ver «Proveedores que intervienen»).",
       "Si eliminas tu cuenta desde «Mi cuenta», anulamos tus próximas citas, borramos al momento tus datos personales y tus consentimientos, y cerramos todas tus sesiones. Las citas pasadas se conservan anonimizadas. Si sales del Beauty Club, dejamos de calcular tu nivel; tus citas siguen su plazo normal.",
     ],
   },
@@ -126,7 +127,8 @@ const privacy: LegalSection[] = [
           "Vercel (alojamiento de la web).",
           "Resend (envío de los correos: códigos de acceso, avisos de cita y avisos al salón).",
           "Cloudflare (verificación anti-spam Turnstile de los formularios).",
-          "Upstash (control del número de envíos; solo recibe la huella cifrada de la IP).",
+          "Upstash (control del número de envíos y de preguntas al asistente; solo recibe la huella cifrada de la IP).",
+          "Google (Gemini API, de Google AI Studio), que genera las respuestas del Beauty Advisor. Se usa su nivel gratuito: según sus condiciones, Google puede usar el contenido enviado para mejorar sus productos, y personas revisoras pueden leerlo. Por eso el asistente pide no escribir datos personales y los oculta antes de enviarlos. Si el servicio no está disponible, el asistente responde con información fija de la web sin contactar con Google.",
         ],
       },
       "Algunos de estos proveedores tienen sede en Estados Unidos. Las transferencias internacionales se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea. No se ceden datos a terceros para otros fines ni se usan para publicidad.",

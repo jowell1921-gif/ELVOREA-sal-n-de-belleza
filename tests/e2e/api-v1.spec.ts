@@ -63,6 +63,22 @@ test("recorrido de la app: catálogo, acceso, reserva, cuenta, club, contacto y 
   expect(incomplete.status).toBe(422);
   expect(incomplete.body.error.code).toBe("VALIDATION_FAILED");
 
+  // ── Beauty Advisor (sin clave en pruebas: modo básico) ──
+  const advisor = await api.call("getAdvisor");
+  expect(advisor.body.aiAvailable).toBe(false);
+  expect(advisor.body.suggestions.length).toBeGreaterThan(0);
+  const reply = await api.call("askAdvisor", {
+    body: { messages: [{ role: "user", text: "¿Cuánto cuesta el balayage?" }] },
+  });
+  expect(reply.status).toBe(200);
+  expect(reply.body.mode).toBe("fallback");
+  expect(reply.body.reply).toContain("Balayage");
+  expect(reply.body.links[0].href).toBe("/reservar?servicio=balayage");
+  const lastNotUser = await api.call("askAdvisor", {
+    body: { messages: [{ role: "assistant", text: "Hola" }] },
+  });
+  expect([lastNotUser.status, lastNotUser.body.error.code]).toEqual([422, "VALIDATION_FAILED"]);
+
   // ── Errores de autenticación ──
   const noToken = await api.call("getMe");
   expect([noToken.status, noToken.body.error.code]).toEqual([401, "UNAUTHENTICATED"]);

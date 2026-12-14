@@ -3,6 +3,7 @@ import "server-only";
 import type { z } from "zod";
 
 import { challengeProfileHref, routes } from "@/config/routes";
+import { ADVISOR_NAME, advisorNotice, advisorSuggestions, advisorWelcome } from "@/content/advisor";
 import { challengeRules } from "@/content/challenge";
 import { CLUB_DEFAULT_WINDOW_MONTHS } from "@/content/club";
 import type { ImageKey } from "@/content/images";
@@ -24,6 +25,8 @@ import { getCancellationHours } from "@/modules/account/server";
 import { bookingReference, MAX_UPCOMING_APPOINTMENTS } from "@/modules/booking/booking-api";
 import { getBookingService } from "@/modules/booking/server";
 import { minutesToTime, toLocalDate, toLocalMinutes } from "@/modules/booking/zoned-time";
+import { ADVISOR_MAX_HISTORY, ADVISOR_MAX_QUESTION_CHARS } from "@/modules/advisor/advisor-api";
+import { getAdvisorService } from "@/modules/advisor/server";
 import { getCatalog } from "@/modules/catalog/catalog-repository";
 import {
   getChallengeProfiles,
@@ -42,6 +45,7 @@ import { ApiError } from "../errors";
 import { apiJson, apiNoContent, parseOrThrow, rateLimited, type ApiContext } from "../http";
 import type * as contract from "./contract";
 import {
+  advisorAskSchema,
   availabilityQuery,
   challengeResultRequestSchema,
   contactMessageSchema,
@@ -536,5 +540,38 @@ export async function sendContactMessage(context: ApiContext): Promise<Response>
       throw new ApiError("VALIDATION_FAILED", "El mensaje no es válido.");
     default:
       throw new ApiError("INTERNAL_ERROR", "No se ha podido enviar el mensaje.");
+  }
+}
+
+// ─── Beauty Advisor ──────────────────────────────────────────────────────────────────────────
+
+export async function getAdvisor(): Promise<Response> {
+  const body: Out<typeof contract.advisorInfoSchema> = {
+    name: ADVISOR_NAME,
+    welcome: advisorWelcome,
+    suggestions: [...advisorSuggestions],
+    notice: advisorNotice,
+    aiAvailable: getAdvisorService("app").aiAvailable,
+    limits: { maxQuestionChars: ADVISOR_MAX_QUESTION_CHARS, maxHistory: ADVISOR_MAX_HISTORY },
+  };
+  return apiJson(body);
+}
+
+export async function askAdvisor(context: ApiContext): Promise<Response> {
+  const data = await context.body(advisorAskSchema);
+  const result = await getAdvisorService("app").ask({ body: data, ip: context.ip });
+  switch (result.status) {
+    case "success": {
+      const body: Out<typeof contract.advisorReplySchema> = {
+        reply: result.reply,
+        mode: result.mode,
+        links: result.links,
+      };
+      return apiJson(body);
+    }
+    case "rateLimited":
+      throw rateLimited(result.retryAfter);
+    default:
+      throw new ApiError("VALIDATION_FAILED", "La conversación no es válida.");
   }
 }

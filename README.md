@@ -66,6 +66,9 @@ Las imágenes se generan con IA y se añaden a `public/images/`. Instrucciones, 
 
 Documentadas en `.env.example`. Las privadas nunca llevan el prefijo `NEXT_PUBLIC_`.
 
+El Beauty Advisor usa `GEMINI_API_KEY` (Google AI Studio, nivel gratuito, sin facturación). Es
+opcional: sin ella el asistente responde en modo básico con información fija de la web.
+
 ## Despliegue
 
 Previsto en Vercel (región UE) en la Fase 10. Se documentará en `docs/despliegue.md`.

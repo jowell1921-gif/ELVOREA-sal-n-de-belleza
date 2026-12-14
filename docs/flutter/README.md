@@ -86,6 +86,14 @@ perfiles y reglas, con los puntos de cada respuesta. La app puede mostrar el res
 confirmarlo con `getChallengeResult` (`{ "answers": { "estilo": "natural", … } }`, todas las preguntas).
 Muestra siempre `rules` (no es un diagnóstico) y comparte `shareUrl` del perfil, nunca las respuestas.
 
+**Beauty Advisor** (sin sesión): `getAdvisor` da el saludo, las sugerencias, el aviso de privacidad
+(muéstralo siempre junto al campo de texto) y `aiAvailable`. Para preguntar, `askAdvisor` con el
+historial reciente que guarda la app en memoria (`{ "messages": [{ "role": "user", "text": "…" }] }`,
+máx. 12, el último de la persona). La respuesta trae `reply` (texto plano, puede tener saltos de
+línea), `mode` (`ai` o `fallback`: muestra «modo básico» si es `fallback`) y `links`: rutas de
+la web (`/reservar?servicio=balayage`) que la app traduce a su pantalla de reserva con ese servicio.
+No guardes las conversaciones fuera de la sesión de la app.
+
 ## 5. Qué no debe hacer la app
 
 - Calcular horas libres, niveles, beneficios o plazos de anulación: los da el servidor.
@@ -96,4 +104,4 @@ Muestra siempre `rules` (no es un diagnóstico) y comparte `shareUrl` del perfil
 ## Versionado
 
 Los cambios incompatibles irían en `/api/v2`, manteniendo v1 mientras haya versiones de la app que
-la usen. La Fase 6 añadió el Beauty Challenge; la 7 (Beauty Advisor) añadirá su operación a v1.
+la usen. La Fase 6 añadió el Beauty Challenge y la 7, el Beauty Advisor.

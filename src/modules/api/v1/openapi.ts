@@ -18,7 +18,14 @@ interface OperationSpec {
   id: string;
   method: Method;
   path: string;
-  tag: "Salón" | "Acceso" | "Reservas" | "Mi cuenta" | "Contacto" | "Beauty Challenge";
+  tag:
+    | "Salón"
+    | "Acceso"
+    | "Reservas"
+    | "Mi cuenta"
+    | "Contacto"
+    | "Beauty Challenge"
+    | "Beauty Advisor";
   summary: string;
   description?: string;
   auth?: boolean;
@@ -274,6 +281,27 @@ export const operations: OperationSpec[] = [
     success: { status: 200, description: "Resultado", schema: c.challengeResultSchema },
     errors: ["INVALID_JSON", "VALIDATION_FAILED"],
   },
+  {
+    id: "getAdvisor",
+    method: "get",
+    path: "/advisor",
+    tag: "Beauty Advisor",
+    summary: "Presentación del asistente: saludo, sugerencias, aviso y si responde con IA",
+    success: { status: 200, description: "Asistente", schema: c.advisorInfoSchema },
+    errors: [],
+  },
+  {
+    id: "askAdvisor",
+    method: "post",
+    path: "/advisor/messages",
+    tag: "Beauty Advisor",
+    summary: "Envía la conversación y recibe la respuesta del asistente",
+    description:
+      "Sin registro y sin guardar nada: la app envía el historial reciente (máx. 12 mensajes) y el último es la pregunta. Si la IA no está disponible, responde en modo básico (mode = fallback), nunca con error.",
+    body: c.advisorAskSchema,
+    success: { status: 200, description: "Respuesta", schema: c.advisorReplySchema },
+    errors: ["INVALID_JSON", "VALIDATION_FAILED", "RATE_LIMITED", "INTERNAL_ERROR"],
+  },
 ];
 
 type JsonSchema = Record<string, unknown>;
@@ -294,6 +322,8 @@ const NAMED_RESPONSES = new Map<z.ZodType, string>([
   [c.contactReceivedSchema, "ContactReceived"],
   [c.challengeSchema, "Challenge"],
   [c.challengeResultSchema, "ChallengeResult"],
+  [c.advisorInfoSchema, "AdvisorInfo"],
+  [c.advisorReplySchema, "AdvisorReply"],
 ]);
 
 function responseRef(schema: z.ZodType) {
@@ -409,6 +439,7 @@ export function buildOpenApiDocument() {
       { name: "Mi cuenta" },
       { name: "Contacto" },
       { name: "Beauty Challenge" },
+      { name: "Beauty Advisor" },
     ],
     paths,
     components: {

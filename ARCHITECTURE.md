@@ -123,7 +123,25 @@ modules/challenge/challenge-engine.ts Cálculo puro del Beauty Challenge (navega
 modules/challenge/challenge-repository.ts  Preguntas, perfiles y servicios recomendados listos para la interfaz
 ```
 
-La app se identifica con `Authorization: Bearer` (misma tabla de sesiones que la web, sin cookies). Los servicios de acceso y contacto tienen dos canales: `web` (con Turnstile) y `app` (sin captcha, con límites más estrictos). Las fases 6 y 7 añaden sus operaciones a v1; los cambios incompatibles irían en v2.
+La app se identifica con `Authorization: Bearer` (misma tabla de sesiones que la web, sin cookies). Los servicios de acceso y contacto tienen dos canales: `web` (con Turnstile) y `app` (sin captcha, con límites más estrictos). Las fases 6 (Beauty Challenge) y 7 (Beauty Advisor) añadieron sus operaciones a v1; los cambios incompatibles irían en v2.
+
+## Beauty Advisor (Fase 7, E-029)
+
+```
+content/advisor.ts                 Saludo, sugerencias y avisos
+modules/advisor/advisor-api.ts     Contrato compartido (widget, ruta web y API de la app)
+modules/advisor/advisor-guard.ts   Oculta datos personales y detecta preguntas de salud
+modules/advisor/advisor-knowledge.ts  Contexto del salón desde la carta, el horario y el club
+modules/advisor/advisor-prompt.ts  Instrucciones del modelo, limpieza del texto y enlaces de la carta
+modules/advisor/advisor-fallback.ts  Modo básico: respuestas predefinidas con reglas fijas
+modules/advisor/gemini-client.ts   Llamada REST a Gemini (solo servidor)
+modules/advisor/advisor-service.ts Orquestación: validar → limitar → proteger → Gemini o modo básico
+modules/advisor/server.ts          Composición (límites web/app, presupuesto diario, clave)
+components/advisor/                Widget flotante y botones que lo abren
+```
+
+La conversación no se guarda: el navegador envía el historial reciente en cada petición. Gemini solo
+se llama desde el servidor, así que la CSP no cambia.
 
 ## Panel (`/admin`, E-014)
 

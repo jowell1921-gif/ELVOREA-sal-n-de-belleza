@@ -4,7 +4,7 @@ _Última actualización: 2026-12-14_
 
 ## Fase actual
 
-**Fase 7 — Beauty Advisor con Gemini**: en curso.
+**Fase 8 — Panel administrativo completo**: en curso.
 
 ## Fases cerradas
 
@@ -15,7 +15,30 @@ _Última actualización: 2026-12-14_
 - **Fase 4** (aprobada el 2026-12-07): reservas con disponibilidad en servidor, acceso por código, correos y agenda en el panel. Decisiones E-016 y E-017.
 - **Fase 5** (aprobada el 2026-12-14): Beauty Club y «Mi cuenta». Decisiones E-018 y E-019.
 - **Fase 5B** (aprobada el 2026-12-14): API `/api/v1` para la app móvil, fotos en todos los huecos y en alta definición. Decisiones E-020 a E-023.
+- **Fase 7** (aprobada el 2026-12-14): Beauty Advisor con Gemini (nivel gratuito) y modo básico, widget «Elvorea IA» y operaciones en `/api/v1` (E-029).
 - **Fase 6** (aprobada el 2026-12-14): Beauty Challenge (E-024) y ajustes de diseño del propietario: fotos de la Home, tipografía Fraunces, logotipo en oro, sello giratorio, «Inicio», fusión de Barbería, hero «fila de espejos» provisional y óvalo dorado en los botones (E-025 a E-028).
+
+## Fase 7: qué está hecho
+
+| Área                                                                                                                                                                        | Estado |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Servicio del asistente (`src/modules/advisor/`): validación, límite por IP, presupuesto diario, ocultación de datos personales, filtro de salud, Gemini y modo básico       | ✅     |
+| Contexto del negocio generado desde la carta, el horario y el Beauty Club (solo beneficios aprobados); el salón se presenta como demostración                               | ✅     |
+| Cliente REST de Gemini (sin SDK, clave solo en el servidor), con tiempo límite y clasificación de fallos (cuota, bloqueo, caída, configuración)                             | ✅     |
+| Modo básico con respuestas predefinidas y datos reales cuando no hay clave, se agota la cuota o Gemini falla                                                                | ✅     |
+| Widget flotante en toda la web pública: apertura animada, mensajes diferenciados, escribiendo…, sugerencias, estado de conexión, errores con reintento, aviso de privacidad | ✅     |
+| Home: preguntas de ejemplo que abren el asistente y botón «Hablar con el Beauty Advisor» (adiós a «Próximamente»)                                                           | ✅     |
+| Política de privacidad ampliada (versión 2026-12-14.1): Beauty Advisor y Google como proveedor                                                                              | ✅     |
+| API: `getAdvisor` y `askAdvisor` (contrato regenerado, prueba de la app ampliada)                                                                                           | ✅     |
+
+**IA activa en local** con la clave gratuita del propietario (`GEMINI_API_KEY` en `.env.local`, proyecto sin facturación). Prueba manual: `npm run advisor:smoke -- "pregunta"`. Sin clave, el asistente funciona en modo básico. En producción habrá que añadir la clave en Vercel (Fase 10).
+
+## Verificación realizada (Fase 7)
+
+- `npm test`: 221 pruebas (nuevas: salvaguardas, contrato, conocimiento del salón, modo básico, limpieza de respuestas, servicio con Gemini simulado —cuota, presupuesto, límite por IP, datos personales— y cliente REST de Gemini).
+- `npm run test:e2e` (2 procesos): 168 superadas y 6 omitidas a propósito en móvil, tablet y escritorio. Nuevas: conversación en modo básico con axe, enlace a la reserva, respuesta fija de salud, Escape y foco, error sin conexión con «Reintentar», preguntas de la Home y rechazo de otro origen; la prueba de la app cubre `getAdvisor` y `askAdvisor`.
+- Revisión visual en escritorio (1440) y móvil (360). Corregidos: foco al cerrar en móvil, foco tras usar una sugerencia y estado de conexión que ocupaba dos líneas en móvil.
+- Tipos, lint y formato sin errores. Gemini con clave real: probado (precios correctos, no inventa descuentos ni huecos y no revela sus instrucciones).
 
 ## Fase 6: qué está hecho
 
@@ -123,6 +146,7 @@ _Última actualización: 2026-12-14_
 - **Equipo:** sección y página retiradas (E-020); los profesionales siguen en la reserva.
 - **Datos legales del titular:** pendientes en `src/content/legal.ts`. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
 - **Lighthouse:** aún no medido formalmente (Fase 9).
+- **Beauty Advisor:** sin `GEMINI_API_KEY` responde en modo básico. El límite diario es por instancia si no hay Upstash (en producción se comparte con Upstash).
 - **Beauty Challenge:** las respuestas reutilizan fotos de otras secciones (D1); se pueden sustituir hueco a hueco (`challenge.*` en el registro de imágenes).
 - **Beneficios del Beauty Club:** todos en borrador hasta que el propietario los apruebe en el panel; mientras, la web dice «El salón está preparando los beneficios».
 - **Cambio de correo de la cuenta:** no se ofrece (el correo es la identidad, E-004); se pide al salón.
@@ -135,7 +159,7 @@ _Última actualización: 2026-12-14_
 
 ## Próximos pasos
 
-1. Aprobación de la Fase 6 por el propietario (y aprobar en el panel los beneficios del Beauty Club que quiera publicar).
-2. Fase 7: Beauty Advisor con Gemini (con su operación en `/api/v1`).
+1. Fase 8: panel administrativo completo (en curso).
+2. Aprobar en el panel los beneficios del Beauty Club que se quieran publicar.
 3. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
 4. App Flutter (proyecto aparte) sobre `docs/api/openapi.json` y `docs/flutter/`.

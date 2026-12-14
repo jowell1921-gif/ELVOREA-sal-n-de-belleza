@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { advisorRequestSchema } from "@/modules/advisor/advisor-api";
+
 import { CLUB_TIER_CODES } from "@/content/club";
 import { profileSchema } from "@/modules/account/account-schemas";
 import {
@@ -325,4 +327,33 @@ export const challengeResultSchema = z.object({
   scores: z.array(z.object({ profile: z.string(), points: z.number().int() })),
   /** Respuestas que sumaron puntos al perfil ganador («por qué te ha salido»). */
   reasons: z.array(z.object({ questionId: z.string(), optionId: z.string(), label: z.string() })),
+});
+
+// ─── Beauty Advisor ──────────────────────────────────────────────────────────────────────────
+
+/** Presentación del asistente: la app la muestra al abrir el chat. */
+export const advisorInfoSchema = z.object({
+  name: z.string(),
+  welcome: z.string(),
+  /** Preguntas de un toque. */
+  suggestions: z.array(z.string()),
+  /** Aviso de privacidad y límites, siempre visible junto al campo de texto. */
+  notice: z.string(),
+  /** true si ahora responde con IA; false = modo básico (respuestas predefinidas). */
+  aiAvailable: z.boolean(),
+  limits: z.object({ maxQuestionChars: z.number().int(), maxHistory: z.number().int() }),
+});
+
+/**
+ * Historial de la conversación (lo guarda la app, en memoria): el último mensaje es la pregunta.
+ * Mismo esquema que el widget de la web.
+ */
+export const advisorAskSchema = advisorRequestSchema;
+
+export const advisorReplySchema = z.object({
+  reply: z.string(),
+  /** `ai`: generada con Gemini; `fallback`: respuesta predefinida (modo básico). */
+  mode: z.enum(["ai", "fallback"]),
+  /** Enlaces calculados por el servidor desde la carta (rutas de la web; la app los traduce a sus pantallas). */
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
 });

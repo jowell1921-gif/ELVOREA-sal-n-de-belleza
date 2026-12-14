@@ -28,6 +28,9 @@
     },
     {
       "name": "Beauty Challenge"
+    },
+    {
+      "name": "Beauty Advisor"
     }
   ],
   "paths": {
@@ -1325,6 +1328,164 @@
           },
           "422": {
             "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/advisor": {
+      "get": {
+        "operationId": "getAdvisor",
+        "tags": [
+          "Beauty Advisor"
+        ],
+        "summary": "Presentación del asistente: saludo, sugerencias, aviso y si responde con IA",
+        "responses": {
+          "200": {
+            "description": "Asistente",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisorInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/advisor/messages": {
+      "post": {
+        "operationId": "askAdvisor",
+        "tags": [
+          "Beauty Advisor"
+        ],
+        "summary": "Envía la conversación y recibe la respuesta del asistente",
+        "description": "Sin registro y sin guardar nada: la app envía el historial reciente (máx. 12 mensajes) y el último es la pregunta. Si la IA no está disponible, responde en modo básico (mode = fallback), nunca con error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messages": {
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string",
+                              "const": "user"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "text"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string",
+                              "const": "assistant"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "text"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "messages"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Respuesta",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisorReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -2911,6 +3072,98 @@
           "profile",
           "scores",
           "reasons"
+        ],
+        "additionalProperties": false
+      },
+      "AdvisorInfo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "welcome": {
+            "type": "string"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notice": {
+            "type": "string"
+          },
+          "aiAvailable": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxQuestionChars": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "maxHistory": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "maxQuestionChars",
+              "maxHistory"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "welcome",
+          "suggestions",
+          "notice",
+          "aiAvailable",
+          "limits"
+        ],
+        "additionalProperties": false
+      },
+      "AdvisorReply": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "fallback"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "href"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "reply",
+          "mode",
+          "links"
         ],
         "additionalProperties": false
       }

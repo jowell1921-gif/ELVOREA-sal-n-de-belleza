@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AdvisorWidget } from "@/components/advisor/advisor-widget";
 import { CookieConsent } from "@/components/consent/cookie-consent";
 
 import { DemoNotice } from "./demo-notice";
@@ -10,8 +11,8 @@ import { SiteHeader } from "./site-header";
 import { SkipLink } from "./skip-link";
 
 /**
- * Estructura de la web pública: aviso de demo, cabecera, contenido, pie, reserva flotante y banner
- * de cookies. La usan el layout de `(site)` y la página 404 (que vive fuera de ese grupo).
+ * Estructura de la web pública: aviso de demo, cabecera, contenido, pie, reserva flotante, Beauty
+ * Advisor y banner de cookies. La usan el layout de `(site)` y la página 404 (que vive fuera de ese grupo).
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -24,6 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter />
       <FloatingBooking />
+      <AdvisorWidget />
       <CookieConsent />
       <ScrollReveal />
     </>

@@ -67,8 +67,9 @@ Cualquier otra ruta bajo `/api/v1` responde `404 NOT_FOUND` con el formato de er
 | Verificar código          | 30 / 10 min                      | 20 / 10 min                      |
 | Mensaje de contacto       | 5 / 10 min (3 / hora por correo) | 3 / 10 min (2 / hora por correo) |
 | Disponibilidad y reservas | compartidos                      | compartidos                      |
+| Beauty Advisor            | 20 / 10 min                      | 15 / 10 min                      |
 
 ## Versionado
 
 En v1 solo se añaden campos, operaciones y valores de enumeraciones. Un cambio incompatible exige
-`/api/v2`. La Fase 6 añadió el Beauty Challenge; la 7 añadirá el Beauty Advisor.
+`/api/v2`. La Fase 6 añadió el Beauty Challenge y la 7, el Beauty Advisor.

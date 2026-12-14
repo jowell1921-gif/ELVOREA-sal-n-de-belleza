@@ -41,6 +41,15 @@ const serverEnvSchema = z
     /** Supabase Auth (panel). Públicas por diseño; se validan aquí para exigirlas en producción. */
     NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional,
+    /**
+     * Beauty Advisor (Fase 7, E-029): clave de Google AI Studio, SOLO del nivel gratuito (sin
+     * facturación). Sin ella el asistente responde en modo básico (respuestas predefinidas).
+     */
+    GEMINI_API_KEY: optional,
+    /** Modelo de Gemini con nivel gratuito. */
+    GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.5-flash-lite"),
+    /** Llamadas diarias a Gemini como máximo (todas las personas juntas): protege la cuota gratuita. */
+    GEMINI_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
   })
   .superRefine((env, ctx) => {
     if (env.VERCEL_ENV !== "production") return;
