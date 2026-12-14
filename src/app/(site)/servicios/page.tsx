@@ -26,7 +26,7 @@ export default function ServicesPage() {
         breadcrumbs={[{ name: "Servicios", path: routes.services.href }]}
       >
         <p>
-          Nueve especialidades en un mismo salón. Elige una para ver cada servicio con su duración,
+          Ocho especialidades en un mismo salón. Elige una para ver cada servicio con su duración,
           su precio y quién lo realiza. Precios ficticios de demostración.
         </p>
       </PageHeader>

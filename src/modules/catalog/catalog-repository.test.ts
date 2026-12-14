@@ -24,13 +24,17 @@ describe("repositorio del catálogo", () => {
   });
 
   it("busca categorías por slug", () => {
-    expect(getCategoryBySlug("barberia")?.name).toBe("Barbería");
+    expect(getCategoryBySlug("peluqueria-masculina")?.name).toBe("Peluquería masculina");
+    // «Barbería» se fusionó con Peluquería masculina (E-026).
+    expect(getCategoryBySlug("barberia")).toBeUndefined();
     expect(getCategoryBySlug("no-existe")).toBeUndefined();
   });
 
   it("filtra por categoría y por profesional", () => {
-    expect(getServicesByCategory("barberia").every((s) => s.categorySlug === "barberia")).toBe(
-      true,
+    const masculina = getServicesByCategory("peluqueria-masculina");
+    expect(masculina.every((s) => s.categorySlug === "peluqueria-masculina")).toBe(true);
+    expect(masculina.map((s) => s.slug)).toEqual(
+      expect.arrayContaining(["arreglo-de-barba", "afeitado-clasico"]),
     );
     const marco = getServicesByProfessional("marco-alonso");
     expect(marco.length).toBeGreaterThan(0);

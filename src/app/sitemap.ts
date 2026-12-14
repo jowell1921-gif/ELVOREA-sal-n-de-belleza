@@ -17,6 +17,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const sectionPaths = getReadyRoutes()
     .map((route) => route.href)
+    // La portada ya va primero, con prioridad máxima.
+    .filter((href) => href !== "/")
     .filter((href) => legalReady || !LEGAL_PATHS.has(href));
 
   return [

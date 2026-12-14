@@ -43,6 +43,26 @@ test("recorrido de la app: catálogo, acceso, reserva, cuenta, club, contacto y 
     (await api.call("getClubProgram")).body.tiers.map((t: { code: string }) => t.code),
   ).toEqual(["ESSENTIAL", "PREMIUM", "VIP"]);
 
+  // ── Beauty Challenge (sin registro) ──
+  const challenge = await api.call("getChallenge");
+  expect(challenge.body.questions).toHaveLength(6);
+  expect(challenge.body.profiles[0].shareUrl).toContain("/beauty-challenge/");
+  const answers = Object.fromEntries(
+    challenge.body.questions.map((q: { id: string; options: { id: string }[] }) => [
+      q.id,
+      q.options[0]!.id,
+    ]),
+  );
+  const result = await api.call("getChallengeResult", { body: { answers } });
+  expect(result.status).toBe(200);
+  expect(challenge.body.profiles.map((p: { slug: string }) => p.slug)).toContain(
+    result.body.profile,
+  );
+  expect(result.body.reasons.length).toBeGreaterThan(0);
+  const incomplete = await api.call("getChallengeResult", { body: { answers: {} } });
+  expect(incomplete.status).toBe(422);
+  expect(incomplete.body.error.code).toBe("VALIDATION_FAILED");
+
   // ── Errores de autenticación ──
   const noToken = await api.call("getMe");
   expect([noToken.status, noToken.body.error.code]).toEqual([401, "UNAUTHENTICATED"]);

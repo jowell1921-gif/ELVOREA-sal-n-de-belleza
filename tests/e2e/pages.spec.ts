@@ -51,9 +51,12 @@ test.describe("Servicios", () => {
 
   test("de la carta a una categoría con precio, duración y profesionales", async ({ page }) => {
     await page.goto("/servicios");
-    await page.getByRole("link", { name: "Barbería", exact: true }).click();
-    await expect(page).toHaveURL(/\/servicios\/barberia$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Barbería" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Barbería", exact: true })).toHaveCount(0);
+    await page.getByRole("link", { name: "Peluquería masculina", exact: true }).click();
+    await expect(page).toHaveURL(/\/servicios\/peluqueria-masculina$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Peluquería masculina" }),
+    ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Afeitado clásico" })).toBeVisible();
     await expect(page.getByText("20 €").first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Marco Alonso" }).first()).toHaveAttribute(

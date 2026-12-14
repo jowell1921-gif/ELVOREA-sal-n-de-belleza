@@ -16,7 +16,7 @@ describe("SalonImage", () => {
 
   it("fija la relación de aspecto del registro salvo que se desactive", () => {
     const { container, rerender } = render(<SalonImage imageKey="hero.main" sizes="100vw" />);
-    expect((container.firstChild as HTMLElement).style.aspectRatio).toBe("1600 / 2000");
+    expect((container.firstChild as HTMLElement).style.aspectRatio).toBe("1500 / 2100");
 
     rerender(<SalonImage imageKey="hero.main" sizes="100vw" keepAspect={false} />);
     expect((container.firstChild as HTMLElement).style.aspectRatio).toBe("");

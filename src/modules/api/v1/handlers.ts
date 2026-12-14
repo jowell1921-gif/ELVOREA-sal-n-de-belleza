@@ -2,7 +2,8 @@ import "server-only";
 
 import type { z } from "zod";
 
-import { routes } from "@/config/routes";
+import { challengeProfileHref, routes } from "@/config/routes";
+import { challengeRules } from "@/content/challenge";
 import { CLUB_DEFAULT_WINDOW_MONTHS } from "@/content/club";
 import type { ImageKey } from "@/content/images";
 import { PRIVACY_POLICY_VERSION } from "@/content/legal";
@@ -24,6 +25,12 @@ import { bookingReference, MAX_UPCOMING_APPOINTMENTS } from "@/modules/booking/b
 import { getBookingService } from "@/modules/booking/server";
 import { minutesToTime, toLocalDate, toLocalMinutes } from "@/modules/booking/zoned-time";
 import { getCatalog } from "@/modules/catalog/catalog-repository";
+import {
+  getChallengeProfiles,
+  getChallengeQuestions,
+  getProfileServices,
+  scoreAnswers,
+} from "@/modules/challenge/challenge-repository";
 import { clubRepository } from "@/modules/club/server";
 import { getContactService } from "@/modules/contact/server";
 import { LOGIN_CODE_TTL_MINUTES } from "@/modules/customer-auth/customer-auth-api";
@@ -36,6 +43,7 @@ import { apiJson, apiNoContent, parseOrThrow, rateLimited, type ApiContext } fro
 import type * as contract from "./contract";
 import {
   availabilityQuery,
+  challengeResultRequestSchema,
   contactMessageSchema,
   createBookingSchema,
   joinClubSchema,
@@ -168,6 +176,68 @@ export async function getClubProgram(): Promise<Response> {
       }
     : { active: false, windowMonths: CLUB_DEFAULT_WINDOW_MONTHS, tiers: [] };
   return apiJson(body, { cache: "public" });
+}
+
+// ─── Beauty Challenge ────────────────────────────────────────────────────────────────────────
+
+export async function getChallenge(): Promise<Response> {
+  const body: Out<typeof contract.challengeSchema> = {
+    rules: [...challengeRules],
+    questions: getChallengeQuestions().map((question) => ({
+      id: question.id,
+      prompt: question.prompt,
+      options: question.options.map((option) => ({
+        id: option.id,
+        label: option.label,
+        visual:
+          option.visual.kind === "image"
+            ? { kind: "image" as const, image: image(option.visual.imageKey as ImageKey) }
+            : { kind: "swatch" as const, colors: [...option.visual.colors] },
+        points: Object.fromEntries(
+          Object.entries(option.points).filter(
+            (entry): entry is [string, number] => entry[1] !== undefined,
+          ),
+        ),
+      })),
+    })),
+    profiles: getChallengeProfiles().map((profile) => ({
+      slug: profile.slug,
+      name: profile.name,
+      summary: profile.summary,
+      shareUrl: absolute(challengeProfileHref(profile.slug)),
+      image: image(profile.imageKey as ImageKey),
+      services: getProfileServices(profile).map((service) => ({
+        slug: service.slug,
+        name: service.name,
+        durationMinutes: service.durationMinutes,
+        priceCents: service.priceCents,
+        priceFrom: service.priceFrom,
+      })),
+    })),
+  };
+  return apiJson(body, { cache: "public" });
+}
+
+const CHALLENGE_ERRORS = {
+  incomplete: "Falta la respuesta de alguna pregunta.",
+  "unknown-question": "Hay una pregunta que no existe.",
+  "unknown-option": "Hay una respuesta que no existe.",
+} as const;
+
+export async function getChallengeResult(context: ApiContext): Promise<Response> {
+  const { answers } = await context.body(challengeResultRequestSchema);
+  const outcome = scoreAnswers(answers);
+  if (!outcome.ok) {
+    throw new ApiError("VALIDATION_FAILED", CHALLENGE_ERRORS[outcome.error], {
+      issues: [{ path: ["answers"], message: CHALLENGE_ERRORS[outcome.error] }],
+    });
+  }
+  const body: Out<typeof contract.challengeResultSchema> = {
+    profile: outcome.profile,
+    scores: outcome.scores,
+    reasons: outcome.reasons,
+  };
+  return apiJson(body);
 }
 
 // ─── Acceso ──────────────────────────────────────────────────────────────────────────────────

@@ -41,7 +41,7 @@ export const galleryItems = z.array(galleryItemSchema).parse([
   {
     imageKey: "gallery.03",
     category: "peinados",
-    caption: "Melena larga con ondas y mucho brillo",
+    caption: "Media melena castaña con movimiento",
   },
   { imageKey: "gallery.04", category: "tratamientos", caption: "Lavado con masaje capilar" },
   { imageKey: "gallery.05", category: "peinados", caption: "Trenzas de raíz largas" },

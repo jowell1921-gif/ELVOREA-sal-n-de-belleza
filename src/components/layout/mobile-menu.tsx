@@ -30,7 +30,7 @@ export function MobileMenu({ links, booking }: MobileMenuProps) {
         onClick={open}
         aria-haspopup="dialog"
         aria-controls="menu-movil"
-        className="text-ink hover:bg-cream-deep inline-flex size-11 items-center justify-center rounded-full transition-colors"
+        className="gold-pill text-ink inline-flex size-11 items-center justify-center"
       >
         <Menu aria-hidden="true" className="size-6" strokeWidth={1.5} />
         <span className="sr-only">Abrir menú</span>
@@ -51,7 +51,7 @@ export function MobileMenu({ links, booking }: MobileMenuProps) {
             <button
               type="button"
               onClick={close}
-              className="hover:bg-cream-deep inline-flex size-11 items-center justify-center rounded-full transition-colors"
+              className="gold-pill hover:text-ink inline-flex size-11 items-center justify-center"
             >
               <X aria-hidden="true" className="size-6" strokeWidth={1.5} />
               <span className="sr-only">Cerrar menú</span>

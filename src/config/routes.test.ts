@@ -22,4 +22,8 @@ describe("rutas", () => {
   it("la navegación principal no incluye la reserva (va como botón)", () => {
     expect(mainNavigation).not.toContain("booking");
   });
+
+  it("la navegación principal empieza por «Inicio»", () => {
+    expect(routes[mainNavigation[0]!]).toMatchObject({ href: "/", label: "Inicio" });
+  });
 });

@@ -54,7 +54,9 @@ export function SiteFooter() {
               </li>
             ))}
             <li>
-              <CookieSettingsButton className={footerLinkClass} />
+              <CookieSettingsButton
+                className={`${footerLinkClass} gold-pill text-pill hover:text-ink focus-visible:text-ink`}
+              />
             </li>
           </ul>
         </nav>

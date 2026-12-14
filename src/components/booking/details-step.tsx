@@ -279,7 +279,7 @@ export function DetailsStep({
               type="button"
               disabled={busy}
               onClick={() => void sendCode(phase.data, phase.session)}
-              className="underline underline-offset-4 disabled:opacity-50"
+              className="gold-pill text-pill hover:text-ink focus-visible:text-ink underline underline-offset-4 hover:no-underline disabled:opacity-50"
             >
               Enviar otro código
             </button>
@@ -289,7 +289,7 @@ export function DetailsStep({
                 setMessage(null);
                 setPhase({ kind: "form", session: phase.session });
               }}
-              className="underline underline-offset-4"
+              className="gold-pill text-pill hover:text-ink focus-visible:text-ink underline underline-offset-4 hover:no-underline"
             >
               Cambiar el correo o los datos
             </button>
@@ -313,7 +313,7 @@ export function DetailsStep({
           <button
             type="button"
             onClick={() => void signOut()}
-            className="underline underline-offset-4"
+            className="gold-pill text-pill hover:text-ink focus-visible:text-ink underline underline-offset-4 hover:no-underline"
           >
             Usar otro correo
           </button>

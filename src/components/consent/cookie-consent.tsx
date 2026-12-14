@@ -73,30 +73,21 @@ export function CookieConsent() {
             <button
               type="button"
               onClick={() => save(acceptAll())}
-              className={cn(
-                choiceButton,
-                "border-cream/60 text-cream hover:bg-cream hover:text-ink",
-              )}
+              className={cn(choiceButton, "border-cream/60 text-cream")}
             >
               Aceptar
             </button>
             <button
               type="button"
               onClick={() => save(rejectAll())}
-              className={cn(
-                choiceButton,
-                "border-cream/60 text-cream hover:bg-cream hover:text-ink",
-              )}
+              className={cn(choiceButton, "border-cream/60 text-cream")}
             >
               Rechazar
             </button>
             <button
               type="button"
               onClick={openSettings}
-              className={cn(
-                choiceButton,
-                "border-cream/60 text-cream hover:bg-cream hover:text-ink",
-              )}
+              className={cn(choiceButton, "border-cream/60 text-cream")}
             >
               Configurar
             </button>
@@ -117,7 +108,7 @@ export function CookieConsent() {
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="hover:bg-cream-deep -mt-1 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full"
+              className="gold-pill hover:text-ink -mt-1 -mr-2 inline-flex size-11 shrink-0 items-center justify-center"
             >
               <X aria-hidden="true" className="size-5" strokeWidth={1.5} />
               <span className="sr-only">Cerrar sin guardar</span>

@@ -65,10 +65,8 @@ export function GalleryBrowser({ entries, categories }: GalleryBrowserProps) {
               aria-pressed={pressed}
               onClick={() => setFilter(option.value)}
               className={cn(
-                "h-10 rounded-full border px-5 text-[0.9375rem] transition-colors",
-                pressed
-                  ? "border-ink bg-ink text-cream"
-                  : "border-ink/25 hover:border-ink hover:bg-cream-deep",
+                "gold-pill hover:text-ink focus-visible:text-ink h-10 border px-5 text-[0.9375rem] transition-colors",
+                pressed ? "border-ink bg-ink text-cream" : "border-ink/25 hover:border-transparent",
               )}
             >
               {option.label}
@@ -127,7 +125,7 @@ export function GalleryBrowser({ entries, categories }: GalleryBrowserProps) {
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="hover:bg-cream/10 inline-flex size-11 items-center justify-center rounded-full transition-colors"
+                className="gold-pill hover:text-ink focus-visible:text-ink inline-flex size-11 items-center justify-center transition-colors"
               >
                 <X aria-hidden="true" className="size-6" strokeWidth={1.5} />
                 <span className="sr-only">Cerrar</span>
@@ -155,7 +153,7 @@ export function GalleryBrowser({ entries, categories }: GalleryBrowserProps) {
                 <button
                   type="button"
                   onClick={() => step(-1)}
-                  className="border-cream/30 hover:border-champagne hover:text-champagne inline-flex size-12 items-center justify-center rounded-full border transition-colors"
+                  className="gold-pill border-cream/30 hover:text-ink focus-visible:text-ink inline-flex size-12 items-center justify-center border transition-colors hover:border-transparent"
                 >
                   <ChevronLeft aria-hidden="true" className="size-5" />
                   <span className="sr-only">Imagen anterior</span>
@@ -163,7 +161,7 @@ export function GalleryBrowser({ entries, categories }: GalleryBrowserProps) {
                 <button
                   type="button"
                   onClick={() => step(1)}
-                  className="border-cream/30 hover:border-champagne hover:text-champagne inline-flex size-12 items-center justify-center rounded-full border transition-colors"
+                  className="gold-pill border-cream/30 hover:text-ink focus-visible:text-ink inline-flex size-12 items-center justify-center border transition-colors hover:border-transparent"
                 >
                   <ChevronRight aria-hidden="true" className="size-5" />
                   <span className="sr-only">Imagen siguiente</span>

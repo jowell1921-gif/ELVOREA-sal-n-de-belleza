@@ -61,7 +61,7 @@ export function FeaturedServices() {
 
           <Link
             href={routes.services.href}
-            className="border-ink hover:border-bronze hover:text-bronze mt-6 inline-block border-b pb-1 font-medium transition-colors"
+            className="border-ink gold-pill text-pill hover:text-ink focus-visible:text-ink mt-6 inline-block border-b pb-1 font-medium transition-colors hover:border-transparent"
           >
             Ver la carta completa
           </Link>

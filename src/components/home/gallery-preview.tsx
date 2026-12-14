@@ -31,7 +31,7 @@ export function GalleryPreview() {
           </SectionHeading>
           <Link
             href={routes.gallery.href}
-            className="reveal border-ink hover:border-bronze hover:text-bronze shrink-0 self-start border-b pb-1 font-medium transition-colors md:self-auto"
+            className="reveal border-ink gold-pill text-pill hover:text-ink focus-visible:text-ink shrink-0 self-start border-b pb-1 font-medium transition-colors hover:border-transparent md:self-auto"
           >
             Abrir la galería
           </Link>

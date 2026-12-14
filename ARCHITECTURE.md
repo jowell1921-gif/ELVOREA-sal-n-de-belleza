@@ -119,6 +119,8 @@ modules/api/v1/contract.ts  Esquemas Zod de peticiones y respuestas
 modules/api/v1/handlers.ts  Traducción HTTP ↔ servicios existentes (sin reglas propias)
 modules/api/v1/openapi.ts   Lista de operaciones; genera docs/api/openapi.json y docs/flutter/errores.md
 modules/account/account-service.ts   Reglas de «Mi cuenta», compartidas por las Server Actions y la API
+modules/challenge/challenge-engine.ts Cálculo puro del Beauty Challenge (navegador, API y pruebas)
+modules/challenge/challenge-repository.ts  Preguntas, perfiles y servicios recomendados listos para la interfaz
 ```
 
 La app se identifica con `Authorization: Bearer` (misma tabla de sesiones que la web, sin cookies). Los servicios de acceso y contacto tienen dos canales: `web` (con Turnstile) y `app` (sin captcha, con límites más estrictos). Las fases 6 y 7 añaden sus operaciones a v1; los cambios incompatibles irían en v2.

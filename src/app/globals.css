@@ -18,10 +18,10 @@
   /* Errores de formulario: 7,5:1 sobre blanco, 7:1 sobre crema. */
   --color-error: #9b2c1f;
 
-  --font-display: var(--font-bodoni), "Didot", "Bodoni 72", Georgia, serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
 
-  /* Escala tipográfica fluida (titulares en Bodoni con tamaño óptico automático). */
+  /* Escala tipográfica fluida (titulares en Fraunces con tamaño óptico automático). */
   --text-display: clamp(2.75rem, 1.4rem + 5.6vw, 6.5rem);
   --text-display--line-height: 0.98;
   --text-title: clamp(2.125rem, 1.5rem + 2.6vw, 3.75rem);
@@ -39,6 +39,9 @@
   --animate-settle: settle 1.9s var(--ease-salon) both;
   --animate-rise: rise 1s var(--ease-salon) both;
   --animate-drift: drift 9s ease-in-out infinite;
+  --animate-breathe: breathe 6s ease-in-out infinite;
+  --animate-gold-sheen: gold-sheen 5s linear infinite;
+  --animate-spin-slow: spin-slow 36s linear infinite;
 
   @keyframes arch-unveil {
     from {
@@ -64,6 +67,25 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+  /* Usa la propiedad «scale» (no transform) para sumarse a la deriva sin pisarla. */
+  @keyframes breathe {
+    0%,
+    100% {
+      scale: 0.94;
+    }
+    50% {
+      scale: 1.06;
+    }
+  }
+  /* Un periodo exacto del degradado (de 50 % a -150 % = el ancho del patrón): bucle sin costuras. */
+  @keyframes gold-sheen {
+    from {
+      background-position: 50% 0;
+    }
+    to {
+      background-position: -150% 0;
     }
   }
   @keyframes drift {
@@ -105,7 +127,9 @@
   h3 {
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    font-weight: 400;
+    /* Peso medio y curvas suaves: trazos firmes que se leen bien sobre el crema (E-025). */
+    font-weight: 500;
+    font-variation-settings: "SOFT" 50;
     text-wrap: balance;
   }
 
@@ -136,6 +160,84 @@
 }
 
 @layer components {
+  /*
+   * Logotipo en oro pulido, como el rótulo del salón en las fotos: degradado metálico recortado al
+   * texto con un reflejo claro. El degradado es periódico (empieza y acaba en el mismo color) y mide
+   * el doble del texto; la animación lo desplaza exactamente un periodo, así el reflejo pasa en un
+   * bucle continuo, sin pausas ni saltos. Sin degradados (alto contraste), vuelve al color del sistema.
+   */
+  .wordmark-gold {
+    background-image: linear-gradient(
+      90deg,
+      #a37d3a 0%,
+      #c9a24f 18%,
+      #e8c97a 34%,
+      #fff6d6 50%,
+      #e8c97a 66%,
+      #c9a24f 82%,
+      #a37d3a 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: repeat-x;
+    /* Quieto (reducir movimiento): el reflejo queda en el centro del texto. */
+    background-position: 50% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 0 rgb(122 94 58 / 0.18));
+  }
+  @media (forced-colors: active) {
+    .wordmark-gold {
+      color: LinkText;
+      background: none;
+    }
+  }
+
+  /*
+   * Óvalo dorado de la cabecera: al pasar el ratón (o con el foco del teclado) aparece detrás del
+   * enlace una píldora en el oro del logotipo. Es un pseudo-elemento por debajo del texto; tonos
+   * claros del oro para que el texto negro mantenga el contraste (más de 8:1).
+   */
+  .gold-pill {
+    position: relative;
+    isolation: isolate;
+    border-radius: 999px;
+    transition: color 0.3s var(--ease-salon);
+  }
+  .gold-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: linear-gradient(100deg, #e3c172 0%, #fff0c4 50%, #d6ae5c 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(176 141 87 / 0.45),
+      0 6px 16px -10px rgb(122 94 58 / 0.6);
+    opacity: 0;
+    scale: 0.85;
+    transition:
+      opacity 0.3s var(--ease-salon),
+      scale 0.3s var(--ease-salon);
+  }
+  .gold-pill:hover,
+  .gold-pill:focus-visible {
+    color: var(--color-ink);
+  }
+  .gold-pill:hover::before,
+  .gold-pill:focus-visible::before {
+    opacity: 1;
+    scale: 1;
+  }
+  /*
+   * Botones de texto (sin fondo propio): el óvalo necesita aire alrededor del texto. El margen
+   * negativo compensa el relleno, así el texto no se mueve de sitio.
+   */
+  .text-pill {
+    padding: 0.35em 0.85em;
+    margin: -0.35em -0.85em;
+  }
+
   /* Máscara de espejo en arco: el motivo visual de la marca. */
   .arch {
     border-radius: 999px 999px 0 0;
@@ -169,6 +271,15 @@
   .motion-drift {
     animation: var(--animate-drift);
   }
+  .motion-breathe {
+    animation: var(--animate-breathe);
+  }
+  .wordmark-gold {
+    animation: var(--animate-gold-sheen);
+  }
+  .motion-spin-slow {
+    animation: var(--animate-spin-slow);
+  }
 
   /*
    * Aparición escalonada al hacer scroll (scroll reveal con desenfoque). La activa ScrollReveal:
@@ -198,6 +309,20 @@
     scale: 0 1;
   }
 
+  /*
+   * Beauty Challenge: cada pantalla entra desde la derecha (o desde la izquierda al volver atrás)
+   * pasando de borrosa a nítida, como el scroll reveal. La barra de progreso avanza con suavidad.
+   */
+  .challenge-step {
+    animation: challenge-in 0.6s var(--ease-reveal) both;
+  }
+  [data-direction="back"] > .challenge-step {
+    animation-name: challenge-in-back;
+  }
+  .challenge-progress {
+    transition: width 0.6s var(--ease-reveal);
+  }
+
   /* Apertura del menú móvil (<dialog> nativo). */
   dialog.menu-dialog[open] {
     transition:
@@ -207,6 +332,21 @@
       opacity: 0;
       transform: translateY(-1rem);
     }
+  }
+}
+
+@keyframes challenge-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 32px 0;
+  }
+}
+@keyframes challenge-in-back {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: -32px 0;
   }
 }
 

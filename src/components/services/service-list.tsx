@@ -50,7 +50,7 @@ export function ServiceList({ services }: { services: Service[] }) {
             </dl>
             <Link
               href={bookingHref({ service: service.slug })}
-              className="border-ink hover:border-bronze hover:text-bronze mt-5 inline-block border-b pb-0.5 text-[0.9375rem] font-medium transition-colors"
+              className="border-ink gold-pill text-pill hover:text-ink focus-visible:text-ink mt-5 inline-block border-b pb-0.5 text-[0.9375rem] font-medium transition-colors hover:border-transparent"
             >
               Reservar {service.name.toLowerCase()}
             </Link>

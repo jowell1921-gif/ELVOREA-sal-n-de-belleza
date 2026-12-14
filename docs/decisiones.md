@@ -202,6 +202,98 @@ Formato: `### E-NNN · Título`, con fecha, estado y motivo.
 - Tras cambiar el contenido de un archivo sin cambiar su nombre, hay que vaciar `.next/cache/images` en
   local; en producción el despliegue empieza con la caché vacía.
 
+### E-024 · Beauty Challenge (Fase 6, 2026-12-14)
+
+- **Qué:** juego de 6 preguntas visuales en `/beauty-challenge`, sin registro, con resultado, servicios
+  recomendados de la carta (cada uno con su enlace de reserva) y página pública por perfil
+  (`/beauty-challenge/[perfil]`) para compartir. Decisiones D1 a D5 aprobadas por el propietario.
+- **Reglas transparentes:** cada respuesta suma 1 a 3 puntos a uno o dos de los 5 perfiles; gana el que más
+  suma y los empates los decide un orden fijo. La página y la API publican las reglas y los puntos; el
+  resultado explica qué respuestas lo decidieron y avisa de que no es un diagnóstico.
+- **Un solo motor:** `scoreChallenge` (`src/modules/challenge/challenge-engine.ts`) es puro y lo usan el
+  juego en el navegador, la API (`POST /api/v1/challenge/result`) y las pruebas. Una prueba recorre las
+  2.304 combinaciones posibles: todas dan resultado y los 5 perfiles son alcanzables.
+- **Privacidad:** en la web las respuestas no salen del navegador; en la API se calculan y no se guardan.
+  Compartir envía solo la página del perfil, nunca las respuestas.
+- **Imágenes (D1):** cada respuesta y cada perfil tienen su hueco `challenge.*` en el registro, que de
+  momento reutiliza fotos ya entregadas. Las preguntas de colores y manicura usan muestras de color (diseño,
+  no imágenes generadas).
+- **Animación (D4):** CSS propio, sin dependencias: cada pantalla entra de lado y pasa de borrosa a nítida
+  (al volver atrás, desde el otro lado). Con «reducir movimiento» no hay animación. El foco va al titular de
+  cada pantalla.
+- **Contenido:** preguntas, perfiles y servicios recomendados en `src/content/challenge.ts`, validados con
+  Zod (un servicio que no exista en la carta rompe la compilación).
+
+### E-025 · Orden de fotos de la Home, monograma y nueva tipografía de titulares (2026-12-14)
+
+A petición del propietario:
+
+- **Fotos de la Home:** arriba van `gallery-melena-ondas` (hero), `corte-rizos` («Un salón sin
+  secciones») y `gallery-06` («De la carta»). Las que estaban ahí bajan a los huecos que dejan: el salón
+  rosa al Beauty Club, `gallery-08` al Beauty Advisor y `clienta-gafas-salon` al mosaico y la galería
+  (hueco `gallery.03`).
+- **Monograma «E»:** el anillo flotante del hero lleva dentro una «E» cursiva en bronce, sobre un disco
+  crema translúcido con un segundo aro fino, como un sello. Flota (deriva vertical) y «respira» (escala
+  0,94 a 1,06 en 6 s, con la propiedad `scale` para no pisar la deriva). Ahora se ve también en móvil.
+  Decorativo (`aria-hidden`); con «reducir movimiento» queda quieto. Rediseñado en E-026.
+- **Titulares en Fraunces** en lugar de Bodoni Moda. Motivo: la didona tiene trazos finísimos que, a
+  tamaño grande y sobre el crema, se perdían y costaba leer el titular. Fraunces es también una serif
+  editorial con tamaño óptico, pero de contraste moderado; se usa a peso 500 y con el eje «SOFT» a 50
+  (curvas algo más redondas, más cálidas). Sigue autoalojada con `next/font` (sin peticiones a Google).
+
+### E-026 · Logotipo en oro, sello giratorio, «Inicio» y fusión de Barbería (2026-12-14)
+
+A petición del propietario:
+
+- **Logotipo ELVOREA en oro pulido**, como el rótulo dorado de las fotos del salón: degradado metálico
+  recortado al texto (`.wordmark-gold`) con un reflejo claro que recorre las letras cada 7 s. Sigue siendo
+  texto real (nítido y legible por lectores de pantalla). Como logotipo, queda fuera del requisito de
+  contraste de WCAG; en modo de alto contraste vuelve al color del sistema. Con «reducir movimiento», el
+  reflejo no se mueve.
+- **Sello del hero:** sustituye al monograma de E-025. Un anillo con «ELVOREA · SALÓN UNISEX · MADRID»
+  que gira despacio (36 s por vuelta) alrededor de una «E» cursiva en el mismo oro, con su reflejo. El sello
+  entero flota y respira. Decorativo (`aria-hidden`).
+- **Reflejo en bucle continuo:** el degradado es periódico y mide el doble del texto; la animación (5 s,
+  lineal) lo desplaza exactamente un periodo, así el brillo pasa sin pausas ni saltos.
+- **Óvalo dorado en la cabecera:** al pasar el ratón o con el foco del teclado, cada enlace (Inicio,
+  Servicios, Galería, Beauty Club, Contacto, Mi cuenta y Reservar cita) muestra detrás una píldora en el
+  oro del logotipo (`.gold-pill`), en tonos claros para que el texto negro supere 8:1 de contraste.
+- **«Inicio» en la navegación principal** (cabecera, menú móvil y pie), como ruta `home`. El sitemap no la
+  repite: la portada ya va primero.
+- **Fuera la categoría «Barbería»:** era redundante con Peluquería masculina. Sus servicios (arreglo de barba
+  y afeitado clásico) pasan a Peluquería masculina, que ahora los menciona en su descripción; nada se
+  pierde, y las citas y los enlaces `/reservar?servicio=…` siguen valiendo. `/servicios/barberia` da 404.
+  El seed borra las categorías retiradas del contenido que se han quedado sin servicios (`onDelete:
+Restrict` protege las que aún tengan).
+
+### E-027 · Hero «fila de espejos», nuevo titular y óvalo dorado en todos los botones (2026-12-14)
+
+A petición del propietario (diseño provisional, no definitivo):
+
+- **Titular:** «Entra como eres. Sal como quieras.» (sustituye a «Cortamos, coloreamos y cuidamos»).
+- **Propuesta C, «fila de espejos»:** se abandona el esquema texto a la izquierda / imagen a la derecha,
+  común a FORNEA y Lowbit Kode. Arriba, tres espejos en arco sobre una
+  línea fina (el tocador), como la fila de espejos dorados de las fotos del salón: el central, más alto
+  (`hero.main`), y dos laterales más estrechos (`hero.left` y `hero.right`, huecos nuevos que reutilizan
+  `gallery-07` y `gallery-09` para no repetir las fotos de las secciones de abajo). Se descubren en
+  secuencia (central y después laterales); debajo, el titular, el texto y los botones, centrados. Primero se
+  probó con el texto arriba; el propietario pidió invertirlo. El sello de E-026 se mantiene, entre el espejo izquierdo y el
+  central; en móvil, más pequeño y desplazado para no tapar la foto.
+- **Óvalo dorado en todos los botones:** `buttonVariants` incluye `.gold-pill` (todas las variantes), y
+  también los filtros y flechas de la galería, el banner de cookies y los botones del menú móvil. El
+  texto pasa a negro sobre el oro claro (más de 8:1). Los botones de texto («Volver al paso anterior», «Reintentar», «Ver la carta completa», «Abrir la galería», «Atrás»…) también lo muestran, con `.text-pill` (relleno compensado con margen negativo para que el texto no se mueva). Los enlaces dentro de un párrafo (política de privacidad, etc.) siguen subrayados. Excepción: «Eliminar mi cuenta» mantiene el rojo,
+  para no presentar una acción destructiva como una invitación.
+
+### E-028 · Nitidez de los espejos del hero (2026-12-14)
+
+Las tres fotos del hero se veían blandas. Dos causas: el registro declaraba la proporción 4:5, pero los
+espejos se pintan a 5:7 (central) y 5:8 (laterales), así que el cálculo de ampliación al recortar (E-023)
+se quedaba corto; y, aun corregido, una foto servida a su tamaño justo se ve blanda en pantallas
+normales. Solución: los huecos `hero.*` declaran la proporción real con la que se pintan, y sus `sizes`
+piden el doble del ancho (como en una pantalla Retina). Medido a 1920 × 1080: los laterales reciben
+2–2,5 veces la resolución que ocupan y el central, el original completo (1456 px, el máximo que existe de
+esa foto generada con IA). Coste: unos cientos de KB más, solo en la portada.
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

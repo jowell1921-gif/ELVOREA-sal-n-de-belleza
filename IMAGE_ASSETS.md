@@ -18,18 +18,23 @@ con el marcador de diseño. La sección «Equipo» se retiró (E-020), así que 
 
 ### Qué foto ocupa cada hueco
 
+Orden de la Home fijado por el propietario el 2026-12-14 (E-025): `gallery-melena-ondas`, `corte-rizos` y
+`gallery-06` arriba; las tres fotos que ocupaban esos huecos bajan a los suyos. `clienta-gafas-salon` pasa al
+hueco `gallery.03` (mosaico de la Home y galería).
+
 | Hueco                             | Dónde se ve                                | Foto                                       |
 | --------------------------------- | ------------------------------------------ | ------------------------------------------ |
-| `hero.main`                       | Home: «Cortamos, coloreamos y cuidamos»    | `clienta-gafas-salon`                      |
-| `salon.interior`                  | Home: «Un salón sin secciones»             | `salon-espacio-abierto`                    |
-| `salon.detail`                    | Home: «De la carta»                        | `gallery-08` (revisión de la media melena) |
-| `beauty.club`                     | Home y `/beauty-club`                      | `corte-rizos`                              |
-| `beauty.advisor`                  | Home: Beauty Advisor                       | `gallery-06` (frente al espejo)            |
+| `hero.main`                       | Home: espejo central del hero              | `gallery-melena-ondas`                     |
+| `hero.left`                       | Home: espejo izquierdo del hero            | `gallery-07` (bob rubio)                   |
+| `hero.right`                      | Home: espejo derecho del hero              | `gallery-09` (luz de aro, B/N)             |
+| `salon.interior`                  | Home: «Un salón sin secciones»             | `corte-rizos`                              |
+| `salon.detail`                    | Home: «De la carta»                        | `gallery-06` (frente al espejo)            |
+| `beauty.club`                     | Home y `/beauty-club`                      | `salon-espacio-abierto`                    |
+| `beauty.advisor`                  | Home: Beauty Advisor                       | `gallery-08` (revisión de la media melena) |
 | `services.peluqueria-femenina`    | `/servicios` y su categoría                | `gallery-07` (bob rubio)                   |
 | `services.peluqueria-masculina`   | `/servicios` y su categoría                | `gallery-02` (compartida con Barbería)     |
 | `services.coloracion`             | `/servicios` y su categoría                | `gallery-01`                               |
 | `services.tratamientos-capilares` | `/servicios` y su categoría                | `gallery-04`                               |
-| `services.barberia`               | `/servicios` y su categoría                | `gallery-02`                               |
 | `services.manicura-pedicura`      | `/servicios` y su categoría                | `pedicura`                                 |
 | `services.estetica-facial`        | `/servicios` y su categoría                | `tratamiento-facial`                       |
 | `services.maquillaje`             | `/servicios` y su categoría                | `gallery-09` (luz de aro, B/N)             |
@@ -37,6 +42,13 @@ con el marcador de diseño. La sección «Equipo» se retiró (E-020), así que 
 | `gallery.01` … `gallery.09`       | Home (las 5 primeras) y `/galeria` (las 9) | Sin cambios                                |
 
 Peluquería masculina y Barbería comparten foto: el propietario no considera necesaria otra de un cliente hombre (2026-12-14).
+
+**Beauty Challenge (Fase 6, E-024):** cada respuesta y cada perfil del juego tiene su propio hueco
+(`challenge.estilo-*`, `challenge.cambio-*`, `challenge.cabello-*`, `challenge.tiempo-*` y
+`challenge.perfil-*` en `src/content/images.ts`). De momento apuntan a fotos ya entregadas. Para cambiar
+una, basta con dejar la imagen nueva en `public/images/gallery/` y cambiar el `file` de su hueco.
+Formato vertical 4:5 (mínimo 1200 × 1500 px). Las preguntas de colores y de manicura usan muestras de color
+y no necesitan imagen.
 
 ### Procedencia
 
@@ -59,7 +71,7 @@ se anotan aquí igualmente. Las fotos de banco se exportan desde el original a W
 **Recomendaciones para las siguientes:**
 
 - **Formato vertical.** Las primeras llegaron en 1456×1088 (apaisadas) y la web las recorta a 4:5. Con `focus` en `src/content/images.ts` se elige qué parte se conserva, pero una imagen generada ya en vertical (por ejemplo 1200×1500) aprovecha toda la resolución, sobre todo en el hero.
-- **Sin marcas ajenas.** Evita ropa o productos con logotipos visibles (`clienta-gafas-salon`, la primera imagen de la Home por decisión del propietario, muestra logotipos de Nike y Apple). El rótulo ELVOREA sí es correcto.
+- **Sin marcas ajenas.** Evita ropa o productos con logotipos visibles (`clienta-gafas-salon`, en el mosaico de la Home y en la galería por decisión del propietario, muestra logotipos de Nike y Apple). El rótulo ELVOREA sí es correcto.
 - **Coherencia.** Las fotografías de banco tienen otra luz y otro salón que las generadas con IA; si se quiere una estética uniforme, conviene generar escenas propias para esos huecos.
 
 ## Dirección artística común

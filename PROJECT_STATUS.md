@@ -1,10 +1,10 @@
 # ELVOREA — Estado del proyecto
 
-_Última actualización: 2026-12-07_
+_Última actualización: 2026-12-14_
 
 ## Fase actual
 
-**Fase 5 — Beauty Club y «Mi cuenta»** (E-019) y **Fase 5B — API `/api/v1` para la app móvil** (E-021): implementadas y verificadas; pendientes de aprobación del propietario. Antes de la 5B se retiraron la sección «Equipo» y las imágenes fuera de la galería (E-020).
+**Fase 7 — Beauty Advisor con Gemini**: en curso.
 
 ## Fases cerradas
 
@@ -13,6 +13,26 @@ _Última actualización: 2026-12-07_
 - **Fase 2** (aprobada el 2026-12-06): servicios, equipo, galería, contacto, legales, cookies y SEO. Decisiones E-008 a E-010.
 - **Fase 3** (aprobada el 2026-12-07): PostgreSQL + Prisma, contacto real, panel con Supabase Auth + TOTP. Decisiones E-011 a E-015. Verificado con Supabase y Resend reales: cuenta de propietario creada y aviso de contacto recibido.
 - **Fase 4** (aprobada el 2026-12-07): reservas con disponibilidad en servidor, acceso por código, correos y agenda en el panel. Decisiones E-016 y E-017.
+- **Fase 5** (aprobada el 2026-12-14): Beauty Club y «Mi cuenta». Decisiones E-018 y E-019.
+- **Fase 5B** (aprobada el 2026-12-14): API `/api/v1` para la app móvil, fotos en todos los huecos y en alta definición. Decisiones E-020 a E-023.
+- **Fase 6** (aprobada el 2026-12-14): Beauty Challenge (E-024) y ajustes de diseño del propietario: fotos de la Home, tipografía Fraunces, logotipo en oro, sello giratorio, «Inicio», fusión de Barbería, hero «fila de espejos» provisional y óvalo dorado en los botones (E-025 a E-028).
+
+## Fase 6: qué está hecho
+
+| Área                                                                                                                                                       | Estado |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `/beauty-challenge`: portada, 6 preguntas visuales (fotos y muestras de color), barra de progreso, «Atrás» que conserva lo elegido y transiciones animadas | ✅     |
+| Resultado: perfil, «por qué te ha salido», 3 servicios de la carta con precio, duración y enlace a la reserva con el servicio elegido                      | ✅     |
+| Compartir: menú nativo en móvil o copiar enlace; páginas públicas por perfil con imagen para redes                                                         | ✅     |
+| Reglas publicadas en la página; motor de cálculo único para web, API y pruebas                                                                             | ✅     |
+| Invitación al juego en la Home                                                                                                                             | ✅     |
+| API: `getChallenge` y `getChallengeResult` (contrato regenerado, prueba de la app ampliada)                                                                | ✅     |
+
+## Verificación realizada (Fase 6)
+
+- `npm test`: 200 pruebas (nuevas: motor de cálculo, integridad del contenido, las 2.304 combinaciones de respuestas y huecos de imagen).
+- `npm run test:e2e` (2 procesos): 150 superadas y 6 omitidas a propósito en móvil, tablet y escritorio. Incluye la partida completa con axe, compartir, la página de perfil, la Home y la API (ninguna operación sin probar).
+- Revisión visual en escritorio: portada del juego, preguntas con fotos y con colores, resultado. Corregido un titular de resultado que desbordaba en escritorio y la posición de la pantalla tras cada respuesta.
 
 ## Fase 5B: qué está hecho
 
@@ -97,11 +117,13 @@ _Última actualización: 2026-12-07_
 - **Correo:** sin `RESEND_API_KEY` los correos (también el código de acceso) solo se muestran en la consola. Sin dominio propio, Resend solo entrega a la dirección de la cuenta (E-005).
 - **Borrado automático de mensajes a los 12 meses:** manual por ahora; automático con la tarea programada de la Fase 10 (P-002).
 - **Pausa de Supabase Free:** pendiente (P-001, Fase 10). Con E-011 la web pública no se ve afectada; el contacto y el panel sí.
-- **Imágenes:** todos los huecos tienen foto (E-022), todas en `public/images/gallery/`: 6 generadas con IA (la primera de la Home, `clienta-gafas-salon`, muestra logotipos de Nike y Apple, por decisión del propietario) y 9 de Pexels. Fotos de Pexels en alta definición (3200 px, E-023); las generadas con IA solo existen a 1456 px. Peluquería masculina y Barbería comparten foto (decisión del propietario).
+- **Imágenes:** todos los huecos tienen foto (E-022), todas en `public/images/gallery/`: 6 generadas con IA (`clienta-gafas-salon`, ahora en el mosaico y la galería, muestra logotipos de Nike y Apple, por decisión del propietario) y 9 de Pexels. Fotos de Pexels en alta definición (3200 px, E-023); las generadas con IA solo existen a 1456 px. Orden de fotos de la Home y titulares en Fraunces: E-025.
+- **Hero provisional (E-027):** «Entra como eres. Sal como quieras.» con tres espejos en arco; óvalo dorado al pasar el ratón por todos los botones.
+- **Marca y carta (E-026):** logotipo ELVOREA en oro pulido con reflejo animado; sello giratorio con la «E» en el hero; «Inicio» en la navegación; «Barbería» fusionada con Peluquería masculina (8 categorías). En una base de datos ya sembrada, `npm run db:seed` mueve los dos servicios de barba y borra la categoría vacía.
 - **Equipo:** sección y página retiradas (E-020); los profesionales siguen en la reserva.
 - **Datos legales del titular:** pendientes en `src/content/legal.ts`. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
 - **Lighthouse:** aún no medido formalmente (Fase 9).
-- **Beauty Challenge:** página «en preparación» (Fase 6).
+- **Beauty Challenge:** las respuestas reutilizan fotos de otras secciones (D1); se pueden sustituir hueco a hueco (`challenge.*` en el registro de imágenes).
 - **Beneficios del Beauty Club:** todos en borrador hasta que el propietario los apruebe en el panel; mientras, la web dice «El salón está preparando los beneficios».
 - **Cambio de correo de la cuenta:** no se ofrece (el correo es la identidad, E-004); se pide al salón.
 - **Limpieza de códigos, sesiones caducadas y reservas antiguas:** pendiente de la tarea programada (P-003, Fase 10).
@@ -113,7 +135,7 @@ _Última actualización: 2026-12-07_
 
 ## Próximos pasos
 
-1. Aprobación de las Fases 5 y 5B por el propietario (y aprobar en el panel los beneficios que quiera publicar).
-2. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
-3. Fase 6: Beauty Challenge (con su operación en `/api/v1`).
+1. Aprobación de la Fase 6 por el propietario (y aprobar en el panel los beneficios del Beauty Club que quiera publicar).
+2. Fase 7: Beauty Advisor con Gemini (con su operación en `/api/v1`).
+3. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
 4. App Flutter (proyecto aparte) sobre `docs/api/openapi.json` y `docs/flutter/`.

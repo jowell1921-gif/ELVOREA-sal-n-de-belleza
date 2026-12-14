@@ -1,16 +1,18 @@
-import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
+import { Fraunces, Hanken_Grotesk } from "next/font/google";
 
 /**
  * Tipografías autoalojadas por next/font: sin peticiones a Google desde el navegador (privacidad y
  * rendimiento) y sin saltos de diseño al cargar.
- * - Bodoni Moda: didona de alto contraste con eje de tamaño óptico, para titulares y logotipo.
+ * - Fraunces: serif editorial de contraste moderado, con tamaño óptico y eje «SOFT» (curvas más
+ *   suaves), para titulares y logotipo. Sustituye a Bodoni Moda (E-025): sus trazos finos se perdían
+ *   sobre el fondo crema y los titulares grandes costaban de leer.
  * - Hanken Grotesk: sans serif neutra y muy legible, para texto e interfaz.
  */
-export const bodoni = Bodoni_Moda({
+export const fraunces = Fraunces({
   subsets: ["latin", "latin-ext"],
   style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-bodoni",
+  axes: ["opsz", "SOFT"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 

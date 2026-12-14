@@ -97,6 +97,15 @@ async function main() {
         });
       }
 
+      // Categorías retiradas del contenido (p. ej. «Barbería», E-026): se borran si ya no tienen
+      // servicios. Con servicios, `onDelete: Restrict` impide perderlos sin querer.
+      await tx.serviceCategory.deleteMany({
+        where: {
+          slug: { notIn: data.categories.map((category) => category.slug) },
+          services: { none: {} },
+        },
+      });
+
       await tx.membershipProgram.upsert({
         where: { id: 1 },
         create: { id: 1, windowMonths: data.club.windowMonths },

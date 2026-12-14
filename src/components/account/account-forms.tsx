@@ -172,7 +172,8 @@ export function DeleteAccountForm() {
         disabled={pending}
         className={cn(
           buttonVariants({ variant: "outline", size: "sm" }),
-          "border-error/60 text-error hover:border-error hover:bg-error hover:text-white",
+          // Acción destructiva: sin óvalo dorado, se marca en rojo.
+          "border-error/60 text-error hover:border-error hover:bg-error before:hidden hover:text-white focus-visible:text-white",
         )}
       >
         Eliminar mi cuenta

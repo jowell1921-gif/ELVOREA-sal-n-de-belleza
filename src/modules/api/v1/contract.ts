@@ -266,3 +266,63 @@ export const cancelledSchema = z.object({ appointment: appointmentSchema });
 
 export const contactMessageSchema = contactSchema.omit({ website: true });
 export const contactReceivedSchema = z.object({ received: z.boolean() });
+
+// ─── Beauty Challenge ────────────────────────────────────────────────────────────────────────
+
+const challengeServiceSchema = serviceItemSchema.pick({
+  slug: true,
+  name: true,
+  durationMinutes: true,
+  priceCents: true,
+  priceFrom: true,
+});
+
+export const challengeSchema = z.object({
+  /** Reglas del cálculo, en texto: la app debe mostrarlas (el resultado no es un diagnóstico). */
+  rules: z.array(z.string()),
+  questions: z.array(
+    z.object({
+      id: z.string(),
+      prompt: z.string(),
+      options: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          /** Foto (puede ser null si el salón aún no la ha entregado) o muestra de colores. */
+          visual: z.discriminatedUnion("kind", [
+            z.object({ kind: z.literal("image"), image: imageSchema }),
+            z.object({ kind: z.literal("swatch"), colors: z.array(z.string()) }),
+          ]),
+          /** Puntos que suma a cada perfil (slug → puntos): las reglas son públicas. */
+          points: z.record(z.string(), z.number().int()),
+        }),
+      ),
+    }),
+  ),
+  /** En el orden que resuelve los empates. */
+  profiles: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      summary: z.string(),
+      /** Página pública del perfil: la que se comparte (nunca incluye las respuestas). */
+      shareUrl: z.url(),
+      image: imageSchema,
+      services: z.array(challengeServiceSchema),
+    }),
+  ),
+});
+
+export const challengeResultRequestSchema = z.object({
+  /** id de pregunta → id de la respuesta elegida. Todas las preguntas, una respuesta cada una. */
+  answers: z
+    .record(z.string().max(40), z.string().max(40))
+    .refine((answers) => Object.keys(answers).length <= 20, "Demasiadas respuestas"),
+});
+
+export const challengeResultSchema = z.object({
+  profile: z.string(),
+  scores: z.array(z.object({ profile: z.string(), points: z.number().int() })),
+  /** Respuestas que sumaron puntos al perfil ganador («por qué te ha salido»). */
+  reasons: z.array(z.object({ questionId: z.string(), optionId: z.string(), label: z.string() })),
+});

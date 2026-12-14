@@ -81,6 +81,11 @@ Beauty Club. Sin reservas previas, `profile` es `null`: muestra un estado vacío
 
 **Contacto**: `sendContactMessage` (mismos campos que el formulario de la web, `privacy: true`).
 
+**Beauty Challenge** (sin sesión): `getChallenge` da preguntas, respuestas (foto o muestra de colores),
+perfiles y reglas, con los puntos de cada respuesta. La app puede mostrar el resultado al momento y
+confirmarlo con `getChallengeResult` (`{ "answers": { "estilo": "natural", … } }`, todas las preguntas).
+Muestra siempre `rules` (no es un diagnóstico) y comparte `shareUrl` del perfil, nunca las respuestas.
+
 ## 5. Qué no debe hacer la app
 
 - Calcular horas libres, niveles, beneficios o plazos de anulación: los da el servidor.
@@ -91,4 +96,4 @@ Beauty Club. Sin reservas previas, `profile` es `null`: muestra un estado vacío
 ## Versionado
 
 Los cambios incompatibles irían en `/api/v2`, manteniendo v1 mientras haya versiones de la app que
-la usen. Las fases 6 (Beauty Challenge) y 7 (Beauty Advisor) añadirán sus operaciones a v1.
+la usen. La Fase 6 añadió el Beauty Challenge; la 7 (Beauty Advisor) añadirá su operación a v1.

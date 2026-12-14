@@ -233,7 +233,7 @@ export function BookingWizard({
               <button
                 type="button"
                 onClick={() => dispatch({ type: "clearProfessional" })}
-                className="text-ink underline underline-offset-4"
+                className="text-ink gold-pill text-pill hover:text-ink focus-visible:text-ink underline underline-offset-4 hover:no-underline"
               >
                 Ver todos
               </button>
@@ -249,7 +249,7 @@ export function BookingWizard({
             <button
               type="button"
               onClick={() => goTo((state.step - 1) as StepNumber)}
-              className="text-ink-soft hover:text-ink mt-10 underline underline-offset-4"
+              className="text-ink-soft gold-pill text-pill hover:text-ink focus-visible:text-ink mt-10 underline underline-offset-4 hover:no-underline"
             >
               Volver al paso anterior
             </button>

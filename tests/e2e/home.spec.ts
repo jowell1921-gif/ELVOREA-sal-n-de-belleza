@@ -30,6 +30,7 @@ test.describe("Home", () => {
       "Beauty Advisor, tu asesor de belleza",
       "Lo que cuentan al salir",
       "Dónde estamos",
+      "¿Qué estilo va contigo?",
       "¿Te guardamos un sitio esta semana?",
     ]) {
       await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
@@ -105,14 +106,7 @@ test.describe("Menú móvil", () => {
   });
 });
 
-test.describe("Secciones en preparación y 404", () => {
-  test("una sección pendiente lo indica y no se indexa", async ({ page }) => {
-    await page.goto("/beauty-challenge");
-    await expect(page.getByRole("heading", { level: 1, name: "Beauty Challenge" })).toBeVisible();
-    await expect(page.getByText("En preparación")).toBeVisible();
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  });
-
+test.describe("Página 404", () => {
   test("una URL inexistente muestra la página 404", async ({ page }) => {
     const response = await page.goto("/no-existe");
     expect(response?.status()).toBe(404);

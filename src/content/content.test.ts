@@ -29,8 +29,9 @@ describe("contenido del salón", () => {
     expect(unique(professionals.map((person) => person.slug))).toBe(true);
   });
 
-  it("incluye las nueve categorías del catálogo, todas con algún servicio", () => {
-    expect(serviceCategories).toHaveLength(9);
+  it("incluye las ocho categorías del catálogo, todas con algún servicio", () => {
+    // Nueve en origen; «Barbería» se fusionó con Peluquería masculina (E-026).
+    expect(serviceCategories).toHaveLength(8);
     for (const category of serviceCategories) {
       expect(services.some((service) => service.categorySlug === category.slug)).toBe(true);
     }

@@ -142,7 +142,7 @@ export function AccountLogin({
               setSentTo(null);
               setMessage(null);
             }}
-            className="hover:text-bronze text-[0.9375rem] underline underline-offset-4"
+            className="gold-pill text-pill hover:text-ink focus-visible:text-ink text-[0.9375rem] underline underline-offset-4 hover:no-underline"
           >
             Usar otro correo o pedir otro código
           </button>

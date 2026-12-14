@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { salon } from "@/content/salon";
 import { allowIndexing, siteUrl } from "@/lib/env";
-import { bodoni, hanken } from "@/lib/fonts";
+import { fraunces, hanken } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -41,7 +41,7 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={cn(bodoni.variable, hanken.variable)}>
+    <html lang="es" className={cn(fraunces.variable, hanken.variable)}>
       <body className="min-h-dvh overflow-x-clip">{children}</body>
     </html>
   );

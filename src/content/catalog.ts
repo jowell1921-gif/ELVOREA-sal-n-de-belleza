@@ -17,7 +17,7 @@ export const serviceCategories = z.array(serviceCategorySchema).parse([
   {
     slug: "peluqueria-masculina",
     name: "Peluquería masculina",
-    description: "Cortes clásicos y actuales, con lavado y acabado incluidos.",
+    description: "Cortes clásicos y actuales, arreglo de barba y afeitado clásico a navaja.",
     imageKey: "services.peluqueria-masculina",
   },
   {
@@ -31,12 +31,6 @@ export const serviceCategories = z.array(serviceCategorySchema).parse([
     name: "Tratamientos capilares",
     description: "Hidratación, nutrición y reparación para el cabello seco o dañado.",
     imageKey: "services.tratamientos-capilares",
-  },
-  {
-    slug: "barberia",
-    name: "Barbería",
-    description: "Arreglo y perfilado de barba, afeitado clásico a navaja y toalla caliente.",
-    imageKey: "services.barberia",
   },
   {
     slug: "manicura-pedicura",
@@ -157,10 +151,10 @@ export const services = z.array(serviceSchema).parse([
     professionalSlugs: ["dani-ruiz"],
     featured: false,
   },
-  // Barbería
+  // Barba (dentro de Peluquería masculina: la antigua categoría «Barbería» era redundante, E-026)
   {
     slug: "arreglo-de-barba",
-    categorySlug: "barberia",
+    categorySlug: "peluqueria-masculina",
     name: "Arreglo de barba",
     description: "Perfilado, rebajado y acabado con aceite.",
     durationMinutes: 25,
@@ -171,7 +165,7 @@ export const services = z.array(serviceSchema).parse([
   },
   {
     slug: "afeitado-clasico",
-    categorySlug: "barberia",
+    categorySlug: "peluqueria-masculina",
     name: "Afeitado clásico",
     description: "Navaja, toalla caliente y bálsamo calmante.",
     durationMinutes: 35,

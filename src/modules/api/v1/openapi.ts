@@ -18,7 +18,7 @@ interface OperationSpec {
   id: string;
   method: Method;
   path: string;
-  tag: "Salón" | "Acceso" | "Reservas" | "Mi cuenta" | "Contacto";
+  tag: "Salón" | "Acceso" | "Reservas" | "Mi cuenta" | "Contacto" | "Beauty Challenge";
   summary: string;
   description?: string;
   auth?: boolean;
@@ -253,6 +253,27 @@ export const operations: OperationSpec[] = [
     success: { status: 202, description: "Mensaje recibido", schema: c.contactReceivedSchema },
     errors: ["INVALID_JSON", "VALIDATION_FAILED", "RATE_LIMITED", "INTERNAL_ERROR"],
   },
+  {
+    id: "getChallenge",
+    method: "get",
+    path: "/challenge",
+    tag: "Beauty Challenge",
+    summary: "Preguntas, perfiles, reglas y puntos del Beauty Challenge",
+    description:
+      "Sin registro. Las reglas y los puntos son públicos: la app puede mostrar el resultado al momento y confirmarlo con getChallengeResult.",
+    success: { status: 200, description: "Juego", schema: c.challengeSchema },
+    errors: [],
+  },
+  {
+    id: "getChallengeResult",
+    method: "post",
+    path: "/challenge/result",
+    tag: "Beauty Challenge",
+    summary: "Calcula el perfil a partir de las respuestas (no se guarda nada)",
+    body: c.challengeResultRequestSchema,
+    success: { status: 200, description: "Resultado", schema: c.challengeResultSchema },
+    errors: ["INVALID_JSON", "VALIDATION_FAILED"],
+  },
 ];
 
 type JsonSchema = Record<string, unknown>;
@@ -271,6 +292,8 @@ const NAMED_RESPONSES = new Map<z.ZodType, string>([
   [c.meSchema, "Me"],
   [c.cancelledSchema, "AppointmentCancelled"],
   [c.contactReceivedSchema, "ContactReceived"],
+  [c.challengeSchema, "Challenge"],
+  [c.challengeResultSchema, "ChallengeResult"],
 ]);
 
 function responseRef(schema: z.ZodType) {
@@ -385,6 +408,7 @@ export function buildOpenApiDocument() {
       { name: "Reservas" },
       { name: "Mi cuenta" },
       { name: "Contacto" },
+      { name: "Beauty Challenge" },
     ],
     paths,
     components: {

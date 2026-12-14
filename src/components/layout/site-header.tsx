@@ -18,12 +18,12 @@ export function SiteHeader() {
         <Wordmark />
 
         <nav aria-label="Principal" className="hidden lg:block">
-          <ul className="flex items-center gap-9">
+          <ul className="flex items-center gap-1">
             {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-ink/85 after:bg-bronze hover:text-ink relative py-2 text-[0.9375rem] transition-colors after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100"
+                  className="gold-pill text-ink/85 hover:text-ink focus-visible:text-ink inline-block px-4 py-2 text-[0.9375rem]"
                 >
                   {link.label}
                 </Link>
@@ -35,7 +35,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link
             href={ACCOUNT_PATH}
-            className="text-ink/85 hover:text-ink hidden items-center gap-2 rounded-full px-3 py-2 text-[0.9375rem] transition-colors sm:inline-flex"
+            className="gold-pill text-ink/85 hover:text-ink focus-visible:text-ink hidden items-center gap-2 px-4 py-2 text-[0.9375rem] sm:inline-flex"
           >
             <UserRound aria-hidden="true" className="size-4.5" strokeWidth={1.6} />
             Mi cuenta

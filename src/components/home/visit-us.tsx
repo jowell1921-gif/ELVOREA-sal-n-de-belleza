@@ -39,7 +39,7 @@ export function VisitUs() {
 
           <Link
             href={routes.contact.href}
-            className="reveal border-ink hover:border-bronze hover:text-bronze mt-10 inline-block border-b pb-1 font-medium transition-colors"
+            className="reveal border-ink gold-pill text-pill hover:text-ink focus-visible:text-ink mt-10 inline-block border-b pb-1 font-medium transition-colors hover:border-transparent"
           >
             Cómo llegar y contacto
           </Link>

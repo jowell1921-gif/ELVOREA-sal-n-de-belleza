@@ -42,6 +42,8 @@ reglas.
 | `POST /me/club`                     | `joinClub`           | Bearer |
 | `DELETE /me/club`                   | `leaveClub`          | Bearer |
 | `POST /contact`                     | `sendContactMessage` |        |
+| `GET /challenge`                    | `getChallenge`       |        |
+| `POST /challenge/result`            | `getChallengeResult` |        |
 
 Cualquier otra ruta bajo `/api/v1` responde `404 NOT_FOUND` con el formato de error de la API.
 
@@ -69,4 +71,4 @@ Cualquier otra ruta bajo `/api/v1` responde `404 NOT_FOUND` con el formato de er
 ## Versionado
 
 En v1 solo se añaden campos, operaciones y valores de enumeraciones. Un cambio incompatible exige
-`/api/v2`. Las fases 6 y 7 añaden aquí sus operaciones (Beauty Challenge y Beauty Advisor).
+`/api/v2`. La Fase 6 añadió el Beauty Challenge; la 7 añadirá el Beauty Advisor.

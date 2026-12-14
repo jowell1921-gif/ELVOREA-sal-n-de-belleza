@@ -174,7 +174,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => setAttempt((value) => value + 1)}
-              className="text-ink underline underline-offset-4"
+              className="text-ink gold-pill text-pill hover:text-ink focus-visible:text-ink underline underline-offset-4 hover:no-underline"
             >
               Reintentar
             </button>

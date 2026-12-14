@@ -1,5 +1,6 @@
 import { AdvisorTeaser } from "@/components/home/advisor-teaser";
 import { BeautyClubTeaser } from "@/components/home/beauty-club-teaser";
+import { ChallengeTeaser } from "@/components/home/challenge-teaser";
 import { FeaturedServices } from "@/components/home/featured-services";
 import { FinalCta } from "@/components/home/final-cta";
 import { GalleryPreview } from "@/components/home/gallery-preview";
@@ -23,6 +24,7 @@ export default function HomePage() {
       <AdvisorTeaser />
       <Testimonials />
       <VisitUs />
+      <ChallengeTeaser />
       <FinalCta />
     </>
   );

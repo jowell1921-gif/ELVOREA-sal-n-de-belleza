@@ -14,6 +14,13 @@ export type RouteEntry = {
 };
 
 export const routes = {
+  home: {
+    href: "/",
+    label: "Inicio",
+    ready: true,
+    phase: 1,
+    summary: "La página principal del salón.",
+  },
   services: {
     href: "/servicios",
     label: "Servicios",
@@ -52,7 +59,7 @@ export const routes = {
   challenge: {
     href: "/beauty-challenge",
     label: "Beauty Challenge",
-    ready: false,
+    ready: true,
     phase: 6,
     summary: "Un recorrido visual de preguntas que termina en una recomendación de servicios.",
   },
@@ -82,7 +89,7 @@ export const routes = {
 export type RouteKey = keyof typeof routes;
 
 /** Navegación principal (cabecera y menú móvil). La reserva va aparte, como botón. */
-export const mainNavigation: RouteKey[] = ["services", "gallery", "club", "contact"];
+export const mainNavigation: RouteKey[] = ["home", "services", "gallery", "club", "contact"];
 
 export const legalNavigation: RouteKey[] = ["privacy", "cookies", "legalNotice"];
 
@@ -98,6 +105,11 @@ export function bookingHref(preselect: { service?: string; professional?: string
   if (preselect.professional) params.set("profesional", preselect.professional);
   const query = params.toString();
   return query ? `${routes.booking.href}?${query}` : routes.booking.href;
+}
+
+/** Página pública de un perfil del Beauty Challenge (la que se comparte). */
+export function challengeProfileHref(profileSlug: string): `/${string}` {
+  return `${routes.challenge.href}/${profileSlug}`;
 }
 
 /** Rutas ya construidas (para el sitemap). */
