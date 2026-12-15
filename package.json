@@ -29,7 +29,11 @@
     "test:db": "vitest run --config vitest.db.config.mts",
     "admin:user": "node scripts/admin-user.mjs",
     "advisor:smoke": "tsx --env-file=.env.local scripts/advisor-smoke.ts",
-    "docs:api": "tsx scripts/export-api-docs.ts"
+    "docs:api": "tsx scripts/export-api-docs.ts",
+    "check:deploy": "node scripts/check-deploy.mjs",
+    "prod:db:deploy": "node scripts/with-production-env.mjs npm run db:deploy",
+    "prod:db:seed": "node scripts/with-production-env.mjs npm run db:seed",
+    "prod:admin:user": "node scripts/with-production-env.mjs npm run admin:user --"
   },
   "engines": {
     "node": ">=22.19"
@@ -38,6 +42,7 @@
     "@hookform/resolvers": "^7.0.12",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@sentry/nextjs": "^11.27.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@upstash/ratelimit": "^2.2.4",

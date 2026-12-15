@@ -4,7 +4,7 @@ _Última actualización: 2026-12-15_
 
 ## Fase actual
 
-**Fase 10 — Preparación para producción**: en curso (plan pendiente de aprobación).
+**Fase 10 — Preparación para producción**: en curso (plan aprobado; E-032). Hecho: Sentry, `vercel.json`, scripts de producción y guía `docs/despliegue.md`. Falta: cuentas y claves de producción, migrar Supabase, vista previa en Vercel y medida con PageSpeed Insights.
 
 ## Fases cerradas
 

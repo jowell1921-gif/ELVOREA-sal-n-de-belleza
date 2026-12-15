@@ -40,23 +40,25 @@ Otras órdenes: `list`, `reset-password <correo>`, `reset-mfa <correo>` (móvil 
 
 ## Scripts
 
-| Script                            | Qué hace                                                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                     | Servidor de desarrollo (regenera antes el manifiesto de imágenes)                                                                           |
-| `npm run build` / `npm start`     | Compilación y servidor de producción                                                                                                        |
-| `npm run typecheck`               | Tipos de rutas + TypeScript                                                                                                                 |
-| `npm run lint`                    | ESLint                                                                                                                                      |
-| `npm run format` / `format:check` | Prettier                                                                                                                                    |
-| `npm test`                        | Pruebas unitarias y de componentes (Vitest)                                                                                                 |
-| `npm run test:e2e`                | Pruebas de navegador en móvil, tablet y escritorio, con accesibilidad (Playwright + axe). La primera vez: `npx playwright install chromium` |
-| `npm run images:manifest`         | Detecta las imágenes existentes en `public/images/`                                                                                         |
-| `npm run db:up`                   | Arranca PostgreSQL en Docker                                                                                                                |
-| `npm run db:deploy`               | Aplica las migraciones pendientes                                                                                                           |
-| `npm run db:seed`                 | Crea los datos de la demo que falten desde `src/content/`; no pisa lo editado en el panel. Con `-- --reset`, vuelve al contenido de partida |
-| `npm run db:new-migration -- x`   | Genera una migración comparando la base local con `prisma/schema.prisma`                                                                    |
-| `npm run test:db`                 | Pruebas de integración con PostgreSQL (usa `DATABASE_URL_TEST`, que se vacía)                                                               |
-| `npm run admin:user -- …`         | Crea y gestiona las cuentas del panel                                                                                                       |
-| `npm run docs:api`                | Regenera `docs/api/openapi.json` y `docs/flutter/errores.md` desde el código (una prueba falla si no están al día)                          |
+| Script                                                             | Qué hace                                                                                                                                    |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                      | Servidor de desarrollo (regenera antes el manifiesto de imágenes)                                                                           |
+| `npm run build` / `npm start`                                      | Compilación y servidor de producción                                                                                                        |
+| `npm run typecheck`                                                | Tipos de rutas + TypeScript                                                                                                                 |
+| `npm run lint`                                                     | ESLint                                                                                                                                      |
+| `npm run format` / `format:check`                                  | Prettier                                                                                                                                    |
+| `npm test`                                                         | Pruebas unitarias y de componentes (Vitest)                                                                                                 |
+| `npm run test:e2e`                                                 | Pruebas de navegador en móvil, tablet y escritorio, con accesibilidad (Playwright + axe). La primera vez: `npx playwright install chromium` |
+| `npm run images:manifest`                                          | Detecta las imágenes existentes en `public/images/`                                                                                         |
+| `npm run db:up`                                                    | Arranca PostgreSQL en Docker                                                                                                                |
+| `npm run db:deploy`                                                | Aplica las migraciones pendientes                                                                                                           |
+| `npm run db:seed`                                                  | Crea los datos de la demo que falten desde `src/content/`; no pisa lo editado en el panel. Con `-- --reset`, vuelve al contenido de partida |
+| `npm run db:new-migration -- x`                                    | Genera una migración comparando la base local con `prisma/schema.prisma`                                                                    |
+| `npm run test:db`                                                  | Pruebas de integración con PostgreSQL (usa `DATABASE_URL_TEST`, que se vacía)                                                               |
+| `npm run admin:user -- …`                                          | Crea y gestiona las cuentas del panel                                                                                                       |
+| `npm run check:deploy -- <url>`                                    | Comprueba un despliegue (páginas, cabeceras, panel, API) sin modificar nada                                                                 |
+| `npm run prod:db:deploy` / `prod:db:seed` / `prod:admin:user -- …` | Migraciones, contenido inicial y usuarios del panel en la base de **producción** (lee `.env.production.local`; ver `docs/despliegue.md`)    |
+| `npm run docs:api`                                                 | Regenera `docs/api/openapi.json` y `docs/flutter/errores.md` desde el código (una prueba falla si no están al día)                          |
 
 ## Imágenes
 

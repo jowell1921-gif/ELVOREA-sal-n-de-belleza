@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -7,6 +8,7 @@ const isDev = process.env.NODE_ENV === "development";
  * generándose de forma estática. Las fuentes se autoalojan con next/font. Orígenes externos:
  * - OpenStreetMap: iframe del mapa de /contacto (solo con consentimiento o clic).
  * - Cloudflare Turnstile: script, iframe y conexión del anti-spam del formulario de contacto.
+ * - Sentry: envío de errores desde el navegador (E-032).
  * Supabase Auth solo se usa desde el servidor: el navegador nunca se conecta a Supabase.
  * Cada integración futura debe añadir aquí únicamente su origen.
  */
@@ -16,7 +18,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' https://challenges.cloudflare.com${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://challenges.cloudflare.com https://*.sentry.io${isDev ? " ws: wss:" : ""}`,
   "frame-src https://www.openstreetmap.org https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -59,4 +61,23 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Sentry (E-032): los mapas de código fuente solo se suben si hay credenciales (SENTRY_AUTH_TOKEN,
+ * SENTRY_ORG, SENTRY_PROJECT), normalmente en Vercel. Sin ellas, la compilación funciona igual. En el
+ * navegador se excluye el código de trazas y de grabación de sesiones (no se usan): menos JavaScript.
+ */
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  telemetry: false,
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+});

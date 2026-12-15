@@ -417,6 +417,32 @@ Informe completo: `docs/fase-9-auditoria.md`.
   sobre el crema. La versión quieta usa un degradado de oro sin reflejo; el reflejo solo existe en la
   versión animada. En alto contraste se usa el color del sistema.
 
+### E-032 · Preparación para producción (Fase 10, 2026-12-15)
+
+Guía: `docs/despliegue.md`.
+
+- **D1 · Vercel Pro** (el equipo de Lowbit Kode), región Dublín (`vercel.json`). El plan Hobby solo
+  permite uso personal o no comercial, y una demo comercial queda en zona gris.
+- **D2 · Supabase gratuito**, en el mismo proyecto que ya usa el panel. Se asume que se pausa tras 7
+  días sin actividad; el plan Pro lo evita si hiciera falta.
+- **D3 · Sentry** (`@sentry/nextjs`, plan gratuito), mismo criterio de privacidad que Lowbit Kode:
+  sin datos personales, sin cuerpo, cookies, cabeceras ni usuario, y **URL sin parámetros**. En el
+  navegador el SDK se descarga en un momento libre, tras cargar la página: la carga inicial sigue en
+  ≈ 194 KB comprimidos (sin esto subía a 226 KB). Se excluye el código de trazas y de grabación de
+  sesiones. Sin DSN no se envía nada (desarrollo y pruebas).
+- **D4 · Sin dominio**, se despliega una vista previa y la publicación abierta espera al dominio:
+  Resend solo entrega a la cuenta del propietario, así que los visitantes no recibirían el código de
+  acceso.
+- **Base de producción desde el ordenador del propietario:** `npm run prod:db:deploy`,
+  `prod:db:seed` y `prod:admin:user` leen las credenciales de `.env.production.local` (fuera de
+  Git), muestran el servidor de destino y se niegan si apunta a local. Nunca se migra durante la
+  compilación.
+- **`admin:user -- link`:** la cuenta de Supabase Auth es la misma para todas las bases del
+  proyecto; en una base nueva solo se registra en `admin_users`, conservando contraseña y 2FA.
+- **`npm run check:deploy -- <url>`:** comprobación de solo lectura de un despliegue (páginas,
+  cabeceras de seguridad, 404, panel, robots, API de la app, origen de la API y enlaces a
+  `localhost`).
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

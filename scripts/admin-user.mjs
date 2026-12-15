@@ -2,6 +2,8 @@
 //
 // Uso:
 //   npm run admin:user -- create <correo> [OWNER|STAFF]    Crea la cuenta con una contraseña temporal
+//   npm run admin:user -- link <correo> [OWNER|STAFF]      Da acceso a una cuenta de Supabase que ya
+//                                                         existe (p. ej. en la base de producción, E-032)
 //   npm run admin:user -- reset-password <correo>         Genera una nueva contraseña temporal
 //   npm run admin:user -- reset-mfa <correo>              Borra su app de autenticación (móvil perdido)
 //   npm run admin:user -- deactivate <correo>             Retira el acceso (conserva su historial)
@@ -101,6 +103,35 @@ try {
       console.log(`  Contraseña temporal (solo se muestra ahora): ${password}`);
       console.log(
         "  Entra en /admin/acceso, configura la app de autenticación y cambia la contraseña en «Mi cuenta».",
+      );
+      break;
+    }
+    case "link": {
+      // La cuenta de Supabase Auth es compartida por todas las bases de datos del proyecto: en una
+      // base nueva (producción) solo falta registrarla en admin_users. Conserva contraseña y 2FA.
+      if (!email || !email.includes("@")) fail("Indica un correo válido.");
+      const role = (rawRole ?? "STAFF").toUpperCase();
+      if (!ROLES.includes(role)) fail(`Rol no válido. Usa: ${ROLES.join(" o ")}.`);
+      const auth = supabaseAdmin();
+      let found = null;
+      for (let page = 1; !found; page++) {
+        const { data, error } = await auth.listUsers({ page, perPage: 200 });
+        if (error) fail(`Supabase: ${error.message}`);
+        found =
+          data.users.find((user) => user.email?.toLowerCase() === email.toLowerCase()) ?? null;
+        if (data.users.length < 200) break;
+      }
+      if (!found) fail(`No hay ninguna cuenta de Supabase con ${email}. Usa «create».`);
+      const result = await db.query(
+        `INSERT INTO "admin_users" (id, email, role, active, "createdAt", "updatedAt")
+         VALUES ($1, $2, $3, true, now(), now())
+         ON CONFLICT DO NOTHING`,
+        [found.id, email, role],
+      );
+      console.log(
+        result.rowCount
+          ? `✔ Acceso concedido en esta base de datos: ${email} (${role}). Entra con tu contraseña y tu app de autenticación.`
+          : `✔ ${email} ya tenía acceso en esta base de datos.`,
       );
       break;
     }
