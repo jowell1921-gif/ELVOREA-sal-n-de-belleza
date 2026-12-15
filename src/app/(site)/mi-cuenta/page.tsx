@@ -19,7 +19,7 @@ import { salon } from "@/content/salon";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { signOutAction } from "@/modules/account/account-actions";
 import type { AccountAppointment } from "@/modules/account/account-repository";
-import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
+import { ACCOUNT_PATH } from "@/modules/account/account-paths";
 import { canCancel, getAccountView } from "@/modules/account/account-service";
 import { getAccountEmail } from "@/modules/account/session";
 import { formatLocalDateLong } from "@/modules/booking/booking-format";

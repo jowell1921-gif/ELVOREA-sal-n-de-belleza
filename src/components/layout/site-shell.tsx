@@ -18,6 +18,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SkipLink />
+      {/* El banner de cookies va al principio del documento (E-031): el navegador lo recibe y lo
+          pinta con la primera parte del HTML, y quien navega con teclado lo encuentra pronto. */}
+      <CookieConsent />
       <DemoNotice />
       <SiteHeader />
       <main id="contenido" tabIndex={-1} className="outline-none">
@@ -26,7 +29,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <SiteFooter />
       <FloatingBooking />
       <AdvisorWidget />
-      <CookieConsent />
       <ScrollReveal />
     </>
   );

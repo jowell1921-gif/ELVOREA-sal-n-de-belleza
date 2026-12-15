@@ -63,13 +63,31 @@ test("conversación en modo básico: sugerencia, respuesta con enlace y reserva"
 });
 
 test("no diagnostica: las preguntas de salud reciben una respuesta fija", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/servicios");
   const dialog = await openAdvisor(page);
   await dialog
     .getByRole("textbox", { name: "Escribe tu pregunta" })
     .fill("Tengo dermatitis, ¿qué me pongo?");
   await dialog.getByRole("button", { name: "Enviar" }).click();
   await expect(dialog.getByText(/debe valorar un profesional sanitario/)).toBeVisible();
+});
+
+test("en móvil, los botones flotantes no tapan los del hero y vuelven al desplazarse", async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 1024) >= 640, "Solo afecta al móvil (E-031).");
+  await page.goto("/");
+  const launcher = page.getByRole("button", { name: "Abrir el Beauty Advisor" });
+  const floatingBooking = page
+    .locator(".fixed")
+    .getByRole("link", { name: "Reservar", exact: true });
+  await expect(page.getByRole("link", { name: "Reservar cita" }).first()).toBeInViewport();
+  await expect(launcher).toBeHidden();
+  await expect(floatingBooking).toBeHidden();
+
+  await page.mouse.wheel(0, 1200);
+  await expect(launcher).toBeVisible();
+  await expect(floatingBooking).toBeVisible();
 });
 
 test("Escape cierra el asistente y devuelve el foco al botón", async ({ page }) => {
@@ -81,7 +99,7 @@ test("Escape cierra el asistente y devuelve el foco al botón", async ({ page })
 });
 
 test("si no hay conexión muestra un error comprensible y permite reintentar", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/servicios");
   const dialog = await openAdvisor(page);
   await page.route("**/api/advisor", (route) => route.abort());
   await dialog.getByRole("textbox", { name: "Escribe tu pregunta" }).fill("¿Dónde estáis?");

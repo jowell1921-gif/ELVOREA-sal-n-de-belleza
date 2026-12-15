@@ -4,6 +4,7 @@ import {
   acceptAll,
   buildConsentCookie,
   CONSENT_COOKIE,
+  CONSENT_DECIDED_SCRIPT,
   CONSENT_MAX_AGE_SECONDS,
   createConsent,
   parseConsent,
@@ -46,5 +47,27 @@ describe("consentimiento de cookies", () => {
     expect(cookie).toContain("Path=/");
     expect(cookie).toContain("Secure");
     expect(buildConsentCookie(rejectAll(now), false)).not.toContain("Secure");
+  });
+
+  it("el script del <head> marca la página solo si existe la cookie de decisión", () => {
+    const run = (cookie: string) => {
+      const attributes: Record<string, string> = {};
+      const document = {
+        cookie,
+        documentElement: {
+          setAttribute: (name: string, value: string) => (attributes[name] = value),
+        },
+      };
+      new Function("document", CONSENT_DECIDED_SCRIPT)(document);
+      return attributes["data-consent"];
+    };
+    expect(run(`otra=1; ${CONSENT_COOKIE}=x`)).toBe("decided");
+    expect(run("otra=1")).toBeUndefined();
+    expect(run(`no_${CONSENT_COOKIE}=x`)).toBeUndefined();
+  });
+
+  it("rechaza fechas que no son ISO 8601 en UTC", () => {
+    const bad = encodeURIComponent(JSON.stringify({ ...rejectAll(now), decidedAt: "6/12/2026" }));
+    expect(parseConsent(`${CONSENT_COOKIE}=${bad}`)).toBeNull();
   });
 });

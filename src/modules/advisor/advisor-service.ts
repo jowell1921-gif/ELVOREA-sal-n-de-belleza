@@ -1,7 +1,8 @@
 import type { ErrorContext } from "@/lib/server/observability";
 import { secondsUntil, type RateLimiter } from "@/lib/server/rate-limit";
 
-import { advisorRequestSchema, type AdvisorReply } from "./advisor-api";
+import type { AdvisorReply } from "./advisor-api";
+import { advisorRequestSchema } from "./advisor-schemas";
 import { answerWithRules } from "./advisor-fallback";
 import { isHealthQuestion, redactPersonalData } from "./advisor-guard";
 import type { SiteData } from "@/modules/site/site-data";

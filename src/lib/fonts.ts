@@ -7,9 +7,12 @@ import { Fraunces, Hanken_Grotesk } from "next/font/google";
  *   suaves), para titulares y logotipo. Sustituye a Bodoni Moda (E-025): sus trazos finos se perdían
  *   sobre el fondo crema y los titulares grandes costaban de leer.
  * - Hanken Grotesk: sans serif neutra y muy legible, para texto e interfaz.
+ *
+ * Solo el subconjunto «latin» (E-031): cubre el español completo (tildes, ñ, ü, ¿¡, «», €). El
+ * «latin-ext» duplicaba los archivos que se precargan en cada página sin aportar ningún carácter.
  */
 export const fraunces = Fraunces({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz", "SOFT"],
   variable: "--font-fraunces",
@@ -17,7 +20,7 @@ export const fraunces = Fraunces({
 });
 
 export const hanken = Hanken_Grotesk({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-hanken",
   display: "swap",
 });

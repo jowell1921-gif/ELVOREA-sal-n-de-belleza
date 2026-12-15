@@ -5,17 +5,27 @@ import { usePathname } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { cn } from "@/lib/utils";
+
+import { useHeroActionsVisible } from "./use-hero-actions-visible";
 
 /**
  * Botón de reserva siempre accesible en móvil y tablet (en escritorio ya está en la cabecera
  * fija). Pequeño y en la esquina para no tapar contenido; el pie deja espacio inferior para él.
- * En la propia página de reserva no se muestra: sobra y taparía el calendario.
+ * En la propia página de reserva no se muestra: sobra y taparía el calendario. Tampoco mientras se
+ * ven los botones del hero de la Home, que ya ofrecen reservar (E-031).
  */
 export function FloatingBooking() {
   const pathname = usePathname();
+  const heroActionsVisible = useHeroActionsVisible();
   if (pathname === routes.booking.href) return null;
   return (
-    <div className="fixed right-4 bottom-4 z-30 sm:hidden">
+    <div
+      className={cn(
+        "fixed right-4 bottom-4 z-30 transition-[opacity,visibility] duration-300 sm:hidden",
+        heroActionsVisible && "invisible opacity-0",
+      )}
+    >
       <ButtonLink
         href={routes.booking.href}
         size="sm"

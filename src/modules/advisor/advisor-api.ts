@@ -1,9 +1,10 @@
-import { z } from "zod";
-
 /**
  * Contrato del Beauty Advisor, compartido por el widget, la ruta web y la API de la app (E-029).
  * El historial lo guarda el navegador (en memoria) y lo envía en cada petición: el servidor no
  * conserva conversaciones.
+ *
+ * Este archivo no importa Zod (E-031): el widget lo usa en todas las páginas y Zod pesa unos
+ * 110 KB. La validación vive en `advisor-schemas.ts`, que solo usa el servidor.
  */
 
 /** Máximo de caracteres de un mensaje de la persona. */
@@ -15,29 +16,15 @@ export const ADVISOR_MAX_HISTORY = 12;
 /** Tamaño máximo del cuerpo de la petición web. */
 export const ADVISOR_MAX_BODY_BYTES = 32 * 1024;
 
-export const advisorMessageSchema = z.discriminatedUnion("role", [
-  z.object({
-    role: z.literal("user"),
-    text: z.string().trim().min(1).max(ADVISOR_MAX_QUESTION_CHARS),
-  }),
-  z.object({
-    role: z.literal("assistant"),
-    text: z.string().trim().min(1).max(ADVISOR_MAX_REPLY_CHARS),
-  }),
-]);
+/** Mensaje del historial. Los esquemas Zod que lo validan están en `advisor-schemas.ts`. */
+export interface AdvisorMessage {
+  role: "user" | "assistant";
+  text: string;
+}
 
-export const advisorRequestSchema = z.object({
-  messages: z
-    .array(advisorMessageSchema)
-    .min(1)
-    .max(ADVISOR_MAX_HISTORY)
-    .refine((messages) => messages.at(-1)?.role === "user", {
-      message: "El último mensaje debe ser de la persona.",
-    }),
-});
-
-export type AdvisorMessage = z.infer<typeof advisorMessageSchema>;
-export type AdvisorRequest = z.infer<typeof advisorRequestSchema>;
+export interface AdvisorRequest {
+  messages: AdvisorMessage[];
+}
 
 /** Enlace que acompaña a una respuesta (reservar un servicio, ver la carta…). */
 export interface AdvisorLink {

@@ -385,6 +385,38 @@ advisor:smoke -- "pregunta"` respondió en 1–7 s con precios y duraciones corr
   ausencias y carta, borra lo creado en el panel sin citas y desactiva lo que tenga citas. Lo usan las
   pruebas de base de datos.
 
+### E-031 · Correcciones de la auditoría final (Fase 9, 2026-12-15)
+
+Informe completo: `docs/fase-9-auditoria.md`.
+
+- **Dependencias (D2):** parches menores al día (Next.js 16.5.2, Playwright 1.66, Resend, Supabase,
+  Prettier…). Las versiones mayores (TypeScript 7, ESLint 10, Prisma 8 en beta) quedan fuera por
+  cambios incompatibles. `npm audit`: 0 vulnerabilidades.
+- **Zod fuera de las páginas que no lo necesitan.** El banner de cookies, el Beauty Advisor y la
+  cabecera arrastraban Zod (≈110 KB sin comprimir) a todas las páginas solo para leer la cookie de
+  consentimiento y unas constantes. Ahora: la cookie se valida a mano (`consent.ts`), los esquemas
+  del asistente viven en `advisor-schemas.ts` (solo servidor; una comprobación en compilación
+  garantiza que coinciden con los tipos públicos de `advisor-api.ts`) y la ruta de «Mi cuenta» está
+  en `account-paths.ts`. Zod solo se descarga en Reservar y Contacto, que lo usan en sus formularios.
+- **Fuentes solo con el subconjunto «latin».** Cubre todo el español (tildes, ñ, ü, ¿¡, «», €);
+  «latin-ext» duplicaba los archivos precargados (de 6 a 3 por página).
+- **Banner de cookies en el HTML estático.** Antes aparecía al terminar de cargar el JavaScript y,
+  en móvil, era el elemento más grande de la pantalla: retrasaba el LCP casi 3 s. Ahora viene en el
+  HTML, al principio del documento; un script en línea del `<head>` marca `data-consent="decided"`
+  si ya hay decisión y el CSS lo oculta antes de pintar (sin parpadeo). Sin JavaScript no se muestra
+  (sus botones no funcionarían). Si la cookie existe pero no es válida, React retira la marca y el
+  banner vuelve a verse.
+- **Primeras fotos sin carga diferida** en Servicios (primera ficha) y Galería (dos primeras).
+- **Imagen para compartir** en todas las páginas: `public/images/branding/og-elvorea.jpg`
+  (1200 × 630, recorte de la foto del hero con el rótulo del salón). Los perfiles del Beauty Challenge
+  mantienen la suya. La portada declara su URL canónica.
+- **Botones flotantes y hero en móvil.** En pantallas de 390 × 844 el botón «Elvorea IA» tapaba
+  «Reservar cita» y el «Reservar» flotante tapaba «Ver servicios». Mientras los botones del hero están
+  en pantalla, los flotantes se ocultan en móvil (`useHeroActionsVisible`) y vuelven al desplazarse.
+- **Logotipo con «reducir movimiento».** El reflejo quieto caía sobre la «O», que casi desaparecía
+  sobre el crema. La versión quieta usa un degradado de oro sin reflejo; el reflejo solo existe en la
+  versión animada. En alto contraste se usa el color del sistema.
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

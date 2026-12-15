@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { salon } from "@/content/salon";
+import { CONSENT_DECIDED_SCRIPT } from "@/modules/consent/consent";
 import { allowIndexing, siteUrl } from "@/lib/env";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { fraunces, hanken } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +27,7 @@ export const metadata: Metadata = {
     siteName: salon.name,
     title: `${salon.name} | Salón de belleza unisex`,
     description,
+    images: [DEFAULT_OG_IMAGE],
   },
   formatDetection: { telephone: false, email: false, address: false },
   // Indexación global (E-008): desactivada por defecto en la demo.
@@ -41,7 +44,15 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={cn(fraunces.variable, hanken.variable)}>
+    <html lang="es" className={cn(fraunces.variable, hanken.variable)} suppressHydrationWarning>
+      <head>
+        {/* Oculta el banner de cookies antes de pintar si ya hay decisión (E-031). */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DECIDED_SCRIPT }} />
+        {/* Sin JavaScript los botones del banner no funcionarían: no se muestra. */}
+        <noscript>
+          <style>{"[data-cookie-banner]{display:none}"}</style>
+        </noscript>
+      </head>
       <body className="min-h-dvh overflow-x-clip">{children}</body>
     </html>
   );

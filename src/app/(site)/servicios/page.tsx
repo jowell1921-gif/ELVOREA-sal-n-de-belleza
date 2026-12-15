@@ -56,7 +56,7 @@ export default async function ServicesPage() {
 
       <Container className="pb-24 lg:pb-32">
         <ul className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {catalog.map((category) => {
+          {catalog.map((category, index) => {
             const minPrice = Math.min(...category.services.map((service) => service.priceCents));
             return (
               <li key={category.slug} className="reveal group relative">
@@ -64,6 +64,8 @@ export default async function ServicesPage() {
                   <SalonImage
                     imageKey={category.imageKey}
                     sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                    // La primera ficha se ve al llegar: sin carga diferida (E-031).
+                    priority={index === 0}
                     className="rounded-sm"
                     imageClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />

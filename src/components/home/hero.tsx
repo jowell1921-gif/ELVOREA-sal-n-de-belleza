@@ -56,7 +56,10 @@ export function Hero() {
           Peluquería, barbería, uñas y estética para cualquier persona, en un mismo salón del centro
           de Madrid. Tú solo tienes que sentarte.
         </p>
-        <div className="motion-rise mt-10 flex flex-wrap justify-center gap-3 [animation-delay:1.15s]">
+        <div
+          data-hero-actions=""
+          className="motion-rise mt-10 flex flex-wrap justify-center gap-3 [animation-delay:1.15s]"
+        >
           <ButtonLink href={routes.booking.href}>Reservar cita</ButtonLink>
           <ButtonLink href={routes.services.href} variant="outline">
             Ver servicios

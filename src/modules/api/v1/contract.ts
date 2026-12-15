@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { advisorRequestSchema } from "@/modules/advisor/advisor-api";
+import { advisorRequestSchema } from "@/modules/advisor/advisor-schemas";
 
 import { CLUB_TIER_CODES } from "@/content/club";
 import { profileSchema } from "@/modules/account/account-schemas";

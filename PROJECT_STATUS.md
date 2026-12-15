@@ -4,7 +4,7 @@ _Última actualización: 2026-12-15_
 
 ## Fase actual
 
-**Fase 9 — Auditoría final**: en curso.
+**Fase 10 — Preparación para producción**: en curso (plan pendiente de aprobación).
 
 ## Fases cerradas
 
@@ -17,6 +17,7 @@ _Última actualización: 2026-12-15_
 - **Fase 5B** (aprobada el 2026-12-14): API `/api/v1` para la app móvil, fotos en todos los huecos y en alta definición. Decisiones E-020 a E-023.
 - **Fase 7** (aprobada el 2026-12-14): Beauty Advisor con Gemini (nivel gratuito) y modo básico, widget «Elvorea IA» y operaciones en `/api/v1` (E-029).
 - **Fase 8** (aprobada el 2026-12-15): panel administrativo completo (dashboard, clientes, servicios, profesionales, horarios, configuración y usuarios). La web pública lee de la base de datos. Decisión E-030.
+- **Fase 9** (aprobada el 2026-12-15): auditoría final (pruebas, seguridad, SEO, accesibilidad, responsive y rendimiento). Informe en `docs/fase-9-auditoria.md`. Decisión E-031.
 - **Fase 6** (aprobada el 2026-12-14): Beauty Challenge (E-024) y ajustes de diseño del propietario: fotos de la Home, tipografía Fraunces, logotipo en oro, sello giratorio, «Inicio», fusión de Barbería, hero «fila de espejos» provisional y óvalo dorado en los botones (E-025 a E-028).
 
 ## Fase 8: qué está hecho
@@ -160,7 +161,7 @@ _Última actualización: 2026-12-15_
 - **Marca y carta (E-026):** logotipo ELVOREA en oro pulido con reflejo animado; sello giratorio con la «E» en el hero; «Inicio» en la navegación; «Barbería» fusionada con Peluquería masculina (8 categorías). En una base de datos ya sembrada, `npm run db:seed` mueve los dos servicios de barba y borra la categoría vacía.
 - **Equipo:** sección y página retiradas (E-020); los profesionales siguen en la reserva.
 - **Datos legales del titular:** pendientes; se completan en «Configuración» del panel (E-030). Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
-- **Lighthouse:** aún no medido formalmente (Fase 9).
+- **Lighthouse (Fase 9):** accesibilidad 100 en todas las páginas; rendimiento entre 67 y 87 en este equipo (CPU calibrada), por debajo del objetivo de 90. Se volverá a medir con PageSpeed Insights sobre el despliegue real (Fase 10). Detalle en `docs/fase-9-auditoria.md`.
 - **Beauty Advisor:** sin `GEMINI_API_KEY` responde en modo básico. El límite diario es por instancia si no hay Upstash (en producción se comparte con Upstash).
 - **Beauty Challenge:** las respuestas reutilizan fotos de otras secciones (D1); se pueden sustituir hueco a hueco (`challenge.*` en el registro de imágenes).
 - **Beneficios del Beauty Club:** todos en borrador hasta que el propietario los apruebe en el panel; mientras, la web dice «El salón está preparando los beneficios».
@@ -175,7 +176,7 @@ _Última actualización: 2026-12-15_
 
 ## Próximos pasos
 
-1. Fase 9: auditoría final (pruebas, seguridad, SEO, accesibilidad, responsive, rendimiento y documentación).
+1. Fase 10: preparación para producción (despliegue, variables de entorno, migraciones, monitorización y medida de rendimiento con PageSpeed Insights).
 2. Aprobar en el panel los beneficios del Beauty Club que se quieran publicar.
 3. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
 4. App Flutter (proyecto aparte) sobre `docs/api/openapi.json` y `docs/flutter/`.

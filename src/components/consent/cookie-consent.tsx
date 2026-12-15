@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -47,13 +47,23 @@ export function CookieConsent() {
     dialogRef.current?.close();
   };
 
-  const showBanner = consent === null;
+  // El banner va en el HTML estático (también mientras se hidrata, «unknown»), para que se pinte con
+  // la página y no espere al JavaScript (E-031). Si ya hay una decisión, el script del <head>
+  // (CONSENT_DECIDED_SCRIPT) lo oculta antes del primer pintado; tras hidratar manda React.
+  const showBanner = consent === null || consent === "unknown";
+
+  // Cookie presente pero inválida (manipulada o de otra versión): el script la dio por decidida;
+  // se retira la marca para que el banner vuelva a verse.
+  useEffect(() => {
+    if (consent === null) document.documentElement.removeAttribute("data-consent");
+  }, [consent]);
 
   return (
     <>
       {showBanner ? (
         <section
           aria-labelledby="cookies-title"
+          data-cookie-banner=""
           className="theme-dark bg-ink text-cream fixed inset-x-3 bottom-3 z-50 rounded-lg p-5 shadow-[0_20px_60px_-20px_rgba(25,24,23,0.7)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-w-md sm:p-6"
         >
           <h2 id="cookies-title" className="font-display text-[1.375rem]">

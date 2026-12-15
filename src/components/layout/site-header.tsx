@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNavigation, routes } from "@/config/routes";
-import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
+import { ACCOUNT_PATH } from "@/modules/account/account-paths";
 
 import { MobileMenu } from "./mobile-menu";
 

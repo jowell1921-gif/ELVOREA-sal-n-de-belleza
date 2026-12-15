@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /**
  * Consentimiento de cookies y contenido de terceros (RGPD, LSSI-CE art. 22.2 y guía de cookies de la
  * AEPD). Lógica pura, sin acceso al navegador: se prueba de forma aislada.
@@ -13,6 +11,14 @@ import { z } from "zod";
  */
 
 export const CONSENT_COOKIE = "elvorea_consent";
+
+/**
+ * Script en línea del <head> (E-031): si el navegador ya guarda una decisión, marca <html> con
+ * `data-consent="decided"` y el CSS oculta el banner antes del primer pintado. Así el banner puede
+ * venir en el HTML estático sin parpadear para quien ya decidió. Solo comprueba que la cookie
+ * existe: si fuese inválida, React vuelve a mostrar el banner al hidratar.
+ */
+export const CONSENT_DECIDED_SCRIPT = `document.cookie.split(";").some(function(c){return c.trim().indexOf("${CONSENT_COOKIE}=")===0})&&document.documentElement.setAttribute("data-consent","decided")`;
 
 /** Versión de la política. Si cambia, las decisiones anteriores dejan de valer. */
 export const CONSENT_VERSION = 1;
@@ -31,15 +37,29 @@ export const optionalCategories = [
 
 export type OptionalCategory = (typeof optionalCategories)[number]["key"];
 
-const consentSchema = z.object({
-  version: z.literal(CONSENT_VERSION),
-  externalMedia: z.boolean(),
-  /** Fecha de la decisión (ISO 8601), para poder demostrarla y renovarla. */
-  decidedAt: z.iso.datetime(),
-});
-
-export type Consent = z.infer<typeof consentSchema>;
+export type Consent = {
+  version: typeof CONSENT_VERSION;
+  externalMedia: boolean;
+  /** Fecha de la decisión (ISO 8601, UTC), para poder demostrarla y renovarla. */
+  decidedAt: string;
+};
 export type ConsentChoices = Record<OptionalCategory, boolean>;
+
+/** Fecha y hora ISO 8601 en UTC, como la genera `Date.toISOString()`. */
+const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
+
+/**
+ * Validación a mano, sin Zod (E-031): este módulo viaja al navegador en todas las páginas y Zod
+ * añadía unos 110 KB de JavaScript solo para leer esta cookie.
+ */
+function toConsent(value: unknown): Consent | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const { version, externalMedia, decidedAt } = value as Record<string, unknown>;
+  if (version !== CONSENT_VERSION || typeof externalMedia !== "boolean") return null;
+  if (typeof decidedAt !== "string" || !ISO_DATETIME.test(decidedAt)) return null;
+  if (Number.isNaN(Date.parse(decidedAt))) return null;
+  return { version, externalMedia, decidedAt };
+}
 
 export function createConsent(choices: ConsentChoices, now: Date = new Date()): Consent {
   return { version: CONSENT_VERSION, ...choices, decidedAt: now.toISOString() };
@@ -64,8 +84,7 @@ export function parseConsent(cookieHeader: string): Consent | null {
     ?.slice(CONSENT_COOKIE.length + 1);
   if (!raw) return null;
   try {
-    const parsed = consentSchema.safeParse(JSON.parse(decodeURIComponent(raw)));
-    return parsed.success ? parsed.data : null;
+    return toConsent(JSON.parse(decodeURIComponent(raw)));
   } catch {
     return null;
   }

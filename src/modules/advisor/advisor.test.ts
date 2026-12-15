@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { advisorHealthReply } from "@/content/advisor";
 import { createMemoryRateLimiter } from "@/lib/server/rate-limit";
 
-import { advisorRequestSchema } from "./advisor-api";
+import { advisorRequestSchema } from "./advisor-schemas";
 import { answerWithRules, matchServices } from "./advisor-fallback";
 import { isHealthQuestion, redactPersonalData } from "./advisor-guard";
 import { buildKnowledge, knowledgeToPrompt, type PublicClubProgram } from "./advisor-knowledge";

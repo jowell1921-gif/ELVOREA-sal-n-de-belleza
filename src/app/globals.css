@@ -167,20 +167,12 @@
    * bucle continuo, sin pausas ni saltos. Sin degradados (alto contraste), vuelve al color del sistema.
    */
   .wordmark-gold {
-    background-image: linear-gradient(
-      90deg,
-      #a37d3a 0%,
-      #c9a24f 18%,
-      #e8c97a 34%,
-      #fff6d6 50%,
-      #e8c97a 66%,
-      #c9a24f 82%,
-      #a37d3a 100%
-    );
-    background-size: 200% 100%;
-    background-repeat: repeat-x;
-    /* Quieto (reducir movimiento): el reflejo queda en el centro del texto. */
-    background-position: 50% 0;
+    /*
+     * Quieto (reducir movimiento): oro sin reflejo claro. Con el reflejo parado en el centro, la
+     * «O» casi desaparecía sobre el crema (E-031). El reflejo solo existe en la versión animada.
+     */
+    background-image: linear-gradient(90deg, #a37d3a 0%, #c9a24f 50%, #a37d3a 100%);
+    background-size: 100% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -189,7 +181,9 @@
   @media (forced-colors: active) {
     .wordmark-gold {
       color: LinkText;
-      background: none;
+      /* !important: la versión animada (fuera de la capa) también pone un degradado. */
+      background: none !important;
+      animation: none !important;
     }
   }
 
@@ -275,6 +269,18 @@
     animation: var(--animate-breathe);
   }
   .wordmark-gold {
+    background-image: linear-gradient(
+      90deg,
+      #a37d3a 0%,
+      #c9a24f 18%,
+      #e8c97a 34%,
+      #fff6d6 50%,
+      #e8c97a 66%,
+      #c9a24f 82%,
+      #a37d3a 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: repeat-x;
     animation: var(--animate-gold-sheen);
   }
   .motion-spin-slow {
@@ -414,6 +420,11 @@
       0 14px 34px -14px rgba(25, 24, 23, 0.55),
       0 0 0 10px rgba(197, 168, 128, 0);
   }
+}
+
+/* Banner de cookies: oculto antes del primer pintado si ya hay decisión (E-031). */
+html[data-consent="decided"] [data-cookie-banner] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

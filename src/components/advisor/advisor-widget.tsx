@@ -14,6 +14,8 @@ import {
   type AdvisorResponse,
 } from "@/modules/advisor/advisor-api";
 
+import { useHeroActionsVisible } from "@/components/layout/use-hero-actions-visible";
+
 import { ADVISOR_OPEN_EVENT, type AdvisorOpenDetail } from "./advisor-events";
 
 type ChatMessage = { id: number; role: "user" | "assistant"; text: string; links?: AdvisorLink[] };
@@ -37,6 +39,7 @@ const STATUS_TEXT: Record<"ai" | "fallback" | "offline" | "idle", string> = {
  */
 export function AdvisorWidget() {
   const [open, setOpen] = useState(false);
+  const heroActionsVisible = useHeroActionsVisible();
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -173,8 +176,10 @@ export function AdvisorWidget() {
         aria-controls={panelId}
         onClick={() => (open ? close() : setOpen(true))}
         className={cn(
-          "advisor-launcher group fixed bottom-3 left-3 z-40 flex flex-col items-center gap-1.5 rounded-full sm:bottom-5 sm:left-5",
+          "advisor-launcher group fixed bottom-3 left-3 z-40 flex flex-col items-center gap-1.5 rounded-full transition-[opacity,visibility] duration-300 sm:bottom-5 sm:left-5",
           open && "max-sm:hidden",
+          // En móvil, oculto mientras se ven los botones del hero, para no taparlos (E-031).
+          heroActionsVisible && !open && "max-sm:invisible max-sm:opacity-0",
         )}
       >
         {/* Sello «EI»: mismo lenguaje que el sello del hero (disco crema, aro fino y monograma en oro). */}

@@ -144,4 +144,4 @@ En `public/images/gallery/`. Se suman a `gallery-01`–`gallery-05` (Home). La p
 ## Carpetas reservadas para fases posteriores
 
 - `hair/`, `nails/` y más imágenes de `beauty/`: preguntas visuales del **Beauty Challenge** (Fase 6). Se documentarán al diseñar el juego.
-- `branding/`: logotipo definitivo e imagen para redes sociales `branding/og-default` (1200×630). Mientras no exista el logotipo, la web usa un logotipo tipográfico y el favicon provisional `src/app/icon.svg`.
+- `branding/`: logotipo definitivo. La imagen para redes sociales ya existe: `branding/og-elvorea.jpg` (1200×630, recorte de `gallery/gallery-melena-ondas`, foto del hero; E-031). Mientras no exista el logotipo, la web usa un logotipo tipográfico y el favicon provisional `src/app/icon.svg`.

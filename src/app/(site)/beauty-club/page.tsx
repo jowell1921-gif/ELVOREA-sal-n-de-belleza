@@ -6,7 +6,7 @@ import { routes } from "@/config/routes";
 import { CLUB_DEFAULT_WINDOW_MONTHS, clubTiers } from "@/content/club";
 import { reportError } from "@/lib/server/observability";
 import { buildPageMetadata } from "@/lib/seo";
-import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
+import { ACCOUNT_PATH } from "@/modules/account/account-paths";
 import { clubRepository } from "@/modules/club/server";
 
 export const metadata = buildPageMetadata({

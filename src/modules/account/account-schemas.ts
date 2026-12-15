@@ -3,8 +3,7 @@ import { z } from "zod";
 import { customerDetailsSchema } from "@/modules/booking/booking-api";
 import { isValidLocalDate } from "@/modules/booking/zoned-time";
 
-/** Ruta del área de cliente. */
-export const ACCOUNT_PATH = "/mi-cuenta" as const;
+export { ACCOUNT_PATH } from "./account-paths";
 
 /** Fecha de nacimiento opcional (solo para el detalle de cumpleaños). Vacía = no la indica. */
 const birthDate = z

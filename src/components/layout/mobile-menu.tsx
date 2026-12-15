@@ -6,7 +6,7 @@ import { Menu, X } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { RouteEntry } from "@/config/routes";
-import { ACCOUNT_PATH } from "@/modules/account/account-schemas";
+import { ACCOUNT_PATH } from "@/modules/account/account-paths";
 
 type MobileMenuProps = {
   links: RouteEntry[];

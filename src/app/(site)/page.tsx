@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { AdvisorTeaser } from "@/components/home/advisor-teaser";
 import { BeautyClubTeaser } from "@/components/home/beauty-club-teaser";
 import { ChallengeTeaser } from "@/components/home/challenge-teaser";
@@ -11,6 +13,11 @@ import { VisitUs } from "@/components/home/visit-us";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBeautySalonJsonLd } from "@/lib/structured-data";
 import { getSiteData } from "@/modules/site/server";
+
+/** Título y descripción vienen del layout raíz; aquí solo la URL canónica (E-031). */
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /** Home: página estática generada en la compilación (Server Components, sin datos dinámicos). */
 export default async function HomePage() {

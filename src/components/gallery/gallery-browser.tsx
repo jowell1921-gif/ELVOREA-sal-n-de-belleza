@@ -96,6 +96,8 @@ export function GalleryBrowser({ entries, categories }: GalleryBrowserProps) {
               <ImageView
                 image={entry.image}
                 sizes="(min-width: 1024px) 23vw, (min-width: 768px) 31vw, 47vw"
+                // Las dos primeras se ven al llegar (también en móvil): sin carga diferida (E-031).
+                priority={index < 2}
                 imageClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
             </button>
