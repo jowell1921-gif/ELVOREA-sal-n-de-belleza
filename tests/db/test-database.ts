@@ -44,5 +44,6 @@ export async function prepareTestDatabase(url: string): Promise<void> {
   } finally {
     await client.end();
   }
-  execSync("npx tsx prisma/seed.ts", { stdio: "pipe", env });
+  // --reset: cada ejecución parte del contenido de partida aunque una prueba editara la carta.
+  execSync("npx tsx prisma/seed.ts --reset", { stdio: "pipe", env });
 }

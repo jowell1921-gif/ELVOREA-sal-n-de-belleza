@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 import { legalNavigation, mainNavigation, routes } from "@/config/routes";
-import { salon } from "@/content/salon";
+import { getSiteData } from "@/modules/site/server";
 
 const footerLinkClass = "text-cream/75 transition-colors hover:text-champagne";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { salon } = await getSiteData();
   const year = new Date().getFullYear();
 
   return (

@@ -18,7 +18,7 @@ npm install
 cp .env.example .env.local   # genera IP_HASH_SECRET (el comando está en el archivo)
 npm run db:up                # PostgreSQL en Docker (puerto 5434, bases elvorea_dev y elvorea_test)
 npm run db:deploy            # aplica las migraciones
-npm run db:seed              # carga el catálogo, el equipo y el horario de la demo
+npm run db:seed              # crea el catálogo, el equipo y el horario de la demo (no pisa lo editado en el panel)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -52,7 +52,7 @@ Otras órdenes: `list`, `reset-password <correo>`, `reset-mfa <correo>` (móvil 
 | `npm run images:manifest`         | Detecta las imágenes existentes en `public/images/`                                                                                         |
 | `npm run db:up`                   | Arranca PostgreSQL en Docker                                                                                                                |
 | `npm run db:deploy`               | Aplica las migraciones pendientes                                                                                                           |
-| `npm run db:seed`                 | Carga o actualiza los datos de la demo desde `src/content/` (se puede repetir)                                                              |
+| `npm run db:seed`                 | Crea los datos de la demo que falten desde `src/content/`; no pisa lo editado en el panel. Con `-- --reset`, vuelve al contenido de partida |
 | `npm run db:new-migration -- x`   | Genera una migración comparando la base local con `prisma/schema.prisma`                                                                    |
 | `npm run test:db`                 | Pruebas de integración con PostgreSQL (usa `DATABASE_URL_TEST`, que se vacía)                                                               |
 | `npm run admin:user -- …`         | Crea y gestiona las cuentas del panel                                                                                                       |

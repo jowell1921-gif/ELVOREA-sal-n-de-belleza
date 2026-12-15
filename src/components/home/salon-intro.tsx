@@ -2,19 +2,21 @@ import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { SalonImage } from "@/components/media/salon-image";
 import { getCategoryCount } from "@/modules/catalog/catalog-repository";
+import { getSiteData } from "@/modules/site/server";
 import { getProfessionals } from "@/modules/team/team-repository";
-import { salon } from "@/content/salon";
 
-/** Presentación del establecimiento. Los datos de la lista se calculan a partir del contenido. */
-export function SalonIntro() {
+/** Presentación del establecimiento. Los datos de la lista salen de la carta, el equipo y el horario vigentes. */
+export async function SalonIntro() {
+  const data = await getSiteData();
+  const { salon } = data;
   const openDays = salon.openingHours.filter((entry) => entry.ranges.length > 0).length;
 
   const facts = [
     {
       term: "Especialidades",
-      detail: `${getCategoryCount()} áreas, del corte a la estética facial`,
+      detail: `${getCategoryCount(data)} áreas, del corte a la estética facial`,
     },
-    { term: "Equipo", detail: `${getProfessionals().length} profesionales con agenda propia` },
+    { term: "Equipo", detail: `${getProfessionals(data).length} profesionales con agenda propia` },
     { term: "Horario", detail: `${openDays} días a la semana, con cita previa` },
   ];
 

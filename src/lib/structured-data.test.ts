@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import { services } from "@/content/catalog";
 import { salon } from "@/content/salon";
 
+import { contentSiteData } from "@/modules/site/site-data";
+
 import { buildBeautySalonJsonLd, buildBreadcrumbJsonLd, serializeJsonLd } from "./structured-data";
 
 describe("datos estructurados", () => {
   it("describe el salón con los mismos datos que la web", () => {
-    const data = buildBeautySalonJsonLd();
+    const data = buildBeautySalonJsonLd(contentSiteData());
     expect(data["@type"]).toBe("BeautySalon");
     expect(data.name).toBe(salon.name);
     expect(data.address.postalCode).toBe(salon.address.postalCode);
@@ -17,9 +19,9 @@ describe("datos estructurados", () => {
   });
 
   it("incluye todos los servicios del catálogo con su precio en euros", () => {
-    const offers = buildBeautySalonJsonLd().hasOfferCatalog.itemListElement.flatMap(
-      (category) => category.itemListElement,
-    );
+    const offers = buildBeautySalonJsonLd(
+      contentSiteData(),
+    ).hasOfferCatalog.itemListElement.flatMap((category) => category.itemListElement);
     expect(offers).toHaveLength(services.length);
     expect(offers[0]?.priceCurrency).toBe("EUR");
     expect(offers[0]?.price).toMatch(/^\d+\.\d{2}$/);

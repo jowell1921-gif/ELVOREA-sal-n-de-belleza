@@ -59,7 +59,7 @@ Cada archivo de `src/content/` se valida con Zod al cargarse. Si un dato es inv�
 
 ## Textos legales (Fase 2)
 
-`src/content/legal.ts` guarda los datos del titular (`null` = pendiente) y `src/content/legal-texts.ts`, los textos. Los datos que faltan se muestran resaltados como «[Pendiente: …]» y las páginas legales no se indexan hasta completarlos. Nunca se inventan datos legales.
+Los datos del titular se editan en «Configuración» del panel (E-030); `src/content/legal.ts` es el respaldo (`null` = pendiente) y `src/content/legal-texts.ts`, los textos. Los datos que faltan se muestran resaltados como «[Pendiente: …]» y las páginas legales no se indexan hasta completarlos. Nunca se inventan datos legales.
 
 ## Backend (Fase 3)
 
@@ -94,7 +94,7 @@ modules/admin/appointments/  Agenda del panel: listado, detalle y cambio de esta
 
 **Flujo:** el navegador consulta `GET /api/bookings/availability` (un mes cada vez). Al confirmar: `POST /api/customer/code` (Turnstile) → `POST /api/customer/verify` (abre la sesión) → `POST /api/bookings`. El servidor vuelve a calcular la hora, toma precio y duración de la base de datos y crea, en una transacción, la ficha del cliente, la cita pendiente, el historial y el consentimiento. Las restricciones de PostgreSQL resuelven las carreras: de dos reservas simultáneas, una recibe «hora ocupada».
 
-**Catálogo:** la interfaz muestra el de `src/content/` (estático, E-011); el servidor valida contra la base de datos, que el seed mantiene igual.
+**Catálogo (E-030):** desde la Fase 8 la web pública lee salón, carta, equipo y datos legales de la base de datos con `getSiteData()` (`src/modules/site/`). Las páginas son estáticas y se regeneran al guardar en el panel y cada hora; si la base de datos falla, se publica `src/content/` como respaldo. Los repositorios de `src/modules/catalog` y `team` reciben esa instantánea.
 
 ## Beauty Club y «Mi cuenta» (Fase 5, E-019)
 

@@ -11,6 +11,7 @@ import type { Service } from "@/content/schemas";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { resolveImage } from "@/lib/images";
 import { getServiceBySlug } from "@/modules/catalog/catalog-repository";
+import { contentSiteData, type SiteData } from "@/modules/site/site-data";
 
 import { scoreChallenge, type ChallengeAnswers } from "./challenge-engine";
 import type { ChallengeProfileView, ChallengeQuestionView } from "./challenge-view";
@@ -36,10 +37,16 @@ export function getChallengeProfile(slug: string): ChallengeProfile | undefined 
   return challengeProfiles.find((profile) => profile.slug === slug);
 }
 
-/** Servicios recomendados de un perfil, con los datos vigentes de la carta. */
-export function getProfileServices(profile: ChallengeProfile): Service[] {
+/**
+ * Servicios recomendados de un perfil, con los datos vigentes de la carta. Si el salón retira un
+ * servicio desde el panel, deja de recomendarse (E-030).
+ */
+export function getProfileServices(
+  profile: ChallengeProfile,
+  data: SiteData = contentSiteData(),
+): Service[] {
   return profile.serviceSlugs.flatMap((slug) => {
-    const service = getServiceBySlug(slug);
+    const service = getServiceBySlug(slug, data);
     return service ? [service] : [];
   });
 }
@@ -65,13 +72,16 @@ export function buildQuestionViews(): ChallengeQuestionView[] {
   }));
 }
 
-export function buildProfileView(profile: ChallengeProfile): ChallengeProfileView {
+export function buildProfileView(
+  profile: ChallengeProfile,
+  data: SiteData = contentSiteData(),
+): ChallengeProfileView {
   return {
     slug: profile.slug,
     name: profile.name,
     summary: profile.summary,
     image: resolveImage(profile.imageKey as ImageKey),
-    services: getProfileServices(profile).map((service) => ({
+    services: getProfileServices(profile, data).map((service) => ({
       slug: service.slug,
       name: service.name,
       price: formatPrice(service.priceCents, service.priceFrom),

@@ -11,7 +11,7 @@ import { formatDuration, formatPrice } from "@/lib/format";
 import { getPrisma } from "@/lib/server/db";
 import { createAppointmentAdminRepository } from "@/modules/admin/appointments/appointment-admin-repository";
 import { requireAdmin } from "@/modules/admin/guard";
-import { ADMIN_PATHS } from "@/modules/admin/paths";
+import { ADMIN_PATHS, adminCustomerHref } from "@/modules/admin/paths";
 import {
   allowedTransitions,
   APPOINTMENT_STATUS_LABELS,
@@ -82,7 +82,12 @@ export default async function AdminAppointmentPage({ params }: PageProps<"/admin
                 : ""}
             </dd>
             <dt className="text-ink-soft">Precio</dt>
-            <dd>{formatPrice(appointment.priceCents, appointment.priceFrom)}</dd>
+            <dd>
+              {formatPrice(appointment.priceCents, appointment.priceFrom)}
+              <span className="text-ink-soft block text-sm">
+                Precio y duración del momento de la reserva: los cambios en la carta no los alteran.
+              </span>
+            </dd>
             <dt className="text-ink-soft">Referencia</dt>
             <dd className="tabular-nums">{bookingReference(appointment.id)}</dd>
             <dt className="text-ink-soft">Origen</dt>
@@ -124,6 +129,15 @@ export default async function AdminAppointmentPage({ params }: PageProps<"/admin
               <dd className="tabular-nums">{customer.phone}</dd>
               <dt className="text-ink-soft">Beauty Club</dt>
               <dd>{clubLabel}</dd>
+              <dt className="text-ink-soft">Ficha</dt>
+              <dd>
+                <Link
+                  href={adminCustomerHref(customer.id)}
+                  className="underline underline-offset-4"
+                >
+                  Abrir la ficha del cliente
+                </Link>
+              </dd>
               <dt className="text-ink-soft">Historial</dt>
               <dd>
                 <Link

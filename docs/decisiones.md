@@ -344,6 +344,47 @@ advisor:smoke -- "pregunta"` respondió en 1–7 s con precios y duraciones corr
 - **Pruebas:** el servidor E2E arranca sin clave; nunca se llama a Gemini en pruebas. El cliente de
   Gemini se prueba con `fetch` simulado (cabeceras, cuerpo y clasificación de errores).
 
+### E-030 · Panel administrativo completo y web pública desde la base de datos (Fase 8, 2026-12-14)
+
+- **D1 · La web pública lee de la base de datos** (lo previsto en E-011). `src/modules/site/`
+  construye una instantánea (`SiteData`: salón, carta, equipo y datos legales) con
+  `getSiteData()`, memorizada por petición. Las páginas siguen siendo estáticas: se regeneran al
+  guardar en el panel (`revalidatePath("/", "layout")`) y, como red de seguridad, cada hora
+  (`revalidate = 3600` en el layout de la web). Si la base de datos falla o está vacía, se publica el
+  contenido de `src/content/` y la web nunca se queda en blanco. Se publica un servicio solo si está
+  activo, su categoría también y tiene algún profesional activo; una categoría, solo si tiene servicios
+  publicados. Nombre, descripción, rango de precios y zona horaria del salón son de marca y siguen en
+  `src/content/salon.ts`.
+- **D2 · Desactivar en lugar de borrar.** Un servicio o profesional con citas (o un profesional con
+  usuario del panel) no se borra: se desactiva, para no perder el historial. Lo que nunca se ha usado sí
+  se puede borrar. Una categoría solo se borra vacía.
+- **D3 · Los cambios de la carta no tocan las citas.** Cada cita guarda nombre, precio y duración del
+  momento de la reserva; el detalle de la cita lo explica. Las estadísticas agrupan por ese nombre.
+- **D4 · Sin dependencias nuevas.** Gráfico de visitas en SVG propio (una serie, sin leyenda, con
+  descripción por barra y tabla equivalente); distribución de servicios con barras horizontales.
+- **Secciones:** resumen con estadísticas reales (citas de los próximos 7 días, visitas por semana de
+  las últimas 12, servicios más reservados en 90 días, clientes que repiten en 12 meses), clientes
+  (búsqueda, ficha, supresión RGPD), servicios y categorías, profesionales (servicios, horario semanal,
+  ausencias), horarios (horario comercial con jornada partida y días de cierre), configuración
+  (contacto, reglas de reserva, datos legales del titular) y usuarios (rol y alta o baja).
+- **Permisos:** `customers:read` (propietario y equipo); `customers:delete`, `catalog:manage`,
+  `team:manage`, `schedule:manage`, `settings:manage` y `users:manage` solo el propietario. Cada
+  página y cada acción llama a `requireAdmin(permiso)` y valida con Zod en el servidor. Nadie se quita
+  permisos a sí mismo y siempre queda un propietario activo. Las cuentas se siguen creando con
+  `npm run admin:user`.
+- **Supresión RGPD desde el panel:** reutiliza la operación de «Eliminar mi cuenta» (anula citas
+  futuras, anonimiza, borra consentimientos, cierra sesiones) y deja constancia del administrador en el
+  historial de las citas. Pide escribir el correo del cliente para confirmar.
+- **Avisos al editar:** al desactivar a un profesional, añadir una ausencia o cerrar un día se avisa de
+  las citas ya reservadas afectadas; no se anulan solas (el salón decide).
+- **Datos legales:** pasan a editarse en «Configuración»; `src/content/legal.ts` queda como respaldo.
+  Los vacíos siguen mostrándose como «[Pendiente: …]» y las páginas legales no se indexan hasta
+  completarlos.
+- **Seed:** `npm run db:seed` solo crea lo que falta (no pisa lo editado en el panel).
+  `npm run db:seed -- --reset` vuelve al contenido de partida: restaura configuración, horarios,
+  ausencias y carta, borra lo creado en el panel sin citas y desactiva lo que tenga citas. Lo usan las
+  pruebas de base de datos.
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

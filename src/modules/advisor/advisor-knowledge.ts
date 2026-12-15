@@ -1,7 +1,7 @@
 import { bookingHref, routes, serviceCategoryHref } from "@/config/routes";
-import { salon } from "@/content/salon";
 import { formatDuration, formatOpeningRanges, formatPrice, weekdayNames } from "@/lib/format";
 import { getCatalog } from "@/modules/catalog/catalog-repository";
+import { contentSiteData, type SiteData } from "@/modules/site/site-data";
 
 /**
  * Lo que el Beauty Advisor sabe del salón (E-029). Se construye desde las mismas fuentes que la web
@@ -36,6 +36,7 @@ export interface KnowledgeClubTier {
 
 export interface AdvisorKnowledge {
   salonName: string;
+  city: string;
   isDemo: boolean;
   address: string;
   hours: { day: string; text: string }[];
@@ -55,17 +56,22 @@ export interface PublicClubProgram {
   }[];
 }
 
-export function buildKnowledge(club: PublicClubProgram | null): AdvisorKnowledge {
+export function buildKnowledge(
+  club: PublicClubProgram | null,
+  data: SiteData = contentSiteData(),
+): AdvisorKnowledge {
+  const { salon } = data;
   const { street, postalCode, city } = salon.address;
   return {
     salonName: salon.name,
+    city,
     isDemo: salon.isDemo,
     address: `${street}, ${postalCode} ${city}`,
     hours: salon.openingHours.map((entry) => ({
       day: weekdayNames[entry.day],
       text: formatOpeningRanges(entry),
     })),
-    categories: getCatalog().map((category) => ({
+    categories: getCatalog(data).map((category) => ({
       slug: category.slug,
       name: category.name,
       description: category.description,
@@ -101,7 +107,7 @@ export function allServices(knowledge: AdvisorKnowledge): KnowledgeService[] {
 /** Texto del contexto que recibe el modelo (solo datos públicos de la web). */
 export function knowledgeToPrompt(knowledge: AdvisorKnowledge): string {
   const lines: string[] = [];
-  lines.push(`Salón: ${knowledge.salonName}, salón de belleza unisex en ${salon.address.city}.`);
+  lines.push(`Salón: ${knowledge.salonName}, salón de belleza unisex en ${knowledge.city}.`);
   if (knowledge.isDemo) {
     lines.push(
       "IMPORTANTE: es un PROYECTO DE DEMOSTRACIÓN. Precios, dirección, teléfonos y opiniones son ficticios y no se presta ningún servicio real. Si te preguntan por la dirección, el teléfono o si el salón existe, dilo con claridad.",

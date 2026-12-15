@@ -1,40 +1,47 @@
-import { serviceCategories, services } from "@/content/catalog";
 import type { Service, ServiceCategory } from "@/content/schemas";
+import { contentSiteData, type SiteData } from "@/modules/site/site-data";
 
 /**
- * Acceso al catálogo. Los componentes nunca importan `src/content/catalog` directamente: en la
- * Fase 3 este repositorio pasará a leer de la base de datos sin que cambie ningún componente.
+ * Acceso al catálogo. Los componentes nunca importan `src/content/catalog` directamente. Desde la
+ * Fase 8 (E-030) las páginas pasan la instantánea de la base de datos (`await getSiteData()`); sin
+ * ella se usa el contenido de partida (pruebas, juego y respaldo).
  */
 
 export type CategoryWithServices = ServiceCategory & { services: Service[] };
 
-export function getCategories(): ServiceCategory[] {
-  return serviceCategories;
+export function getCategories(data: SiteData = contentSiteData()): ServiceCategory[] {
+  return data.categories;
 }
 
-export function getCategoryCount(): number {
-  return serviceCategories.length;
+export function getCategoryCount(data: SiteData = contentSiteData()): number {
+  return data.categories.length;
 }
 
-export function getCategoryBySlug(slug: string): ServiceCategory | undefined {
-  return serviceCategories.find((category) => category.slug === slug);
+export function getCategoryBySlug(
+  slug: string,
+  data: SiteData = contentSiteData(),
+): ServiceCategory | undefined {
+  return data.categories.find((category) => category.slug === slug);
 }
 
-export function getServicesByCategory(categorySlug: string): Service[] {
-  return services.filter((service) => service.categorySlug === categorySlug);
+export function getServicesByCategory(
+  categorySlug: string,
+  data: SiteData = contentSiteData(),
+): Service[] {
+  return data.services.filter((service) => service.categorySlug === categorySlug);
 }
 
 /** Todas las categorías con todos sus servicios, en el orden del catálogo. */
-export function getCatalog(): CategoryWithServices[] {
-  return serviceCategories.map((category) => ({
+export function getCatalog(data: SiteData = contentSiteData()): CategoryWithServices[] {
+  return data.categories.map((category) => ({
     ...category,
-    services: getServicesByCategory(category.slug),
+    services: getServicesByCategory(category.slug, data),
   }));
 }
 
 /** Categorías con sus servicios destacados (solo las que tienen alguno), en el orden del catálogo. */
-export function getFeaturedByCategory(): CategoryWithServices[] {
-  return getCatalog()
+export function getFeaturedByCategory(data: SiteData = contentSiteData()): CategoryWithServices[] {
+  return getCatalog(data)
     .map((category) => ({
       ...category,
       services: category.services.filter((service) => service.featured),
@@ -42,17 +49,23 @@ export function getFeaturedByCategory(): CategoryWithServices[] {
     .filter((category) => category.services.length > 0);
 }
 
-export function getServiceBySlug(slug: string): Service | undefined {
-  return services.find((service) => service.slug === slug);
+export function getServiceBySlug(
+  slug: string,
+  data: SiteData = contentSiteData(),
+): Service | undefined {
+  return data.services.find((service) => service.slug === slug);
 }
 
-export function getServicesByProfessional(professionalSlug: string): Service[] {
-  return services.filter((service) => service.professionalSlugs.includes(professionalSlug));
+export function getServicesByProfessional(
+  professionalSlug: string,
+  data: SiteData = contentSiteData(),
+): Service[] {
+  return data.services.filter((service) => service.professionalSlugs.includes(professionalSlug));
 }
 
 /** Rango de duración y precio mínimo de una categoría, para resúmenes. */
-export function getCategorySummary(categorySlug: string) {
-  const list = getServicesByCategory(categorySlug);
+export function getCategorySummary(categorySlug: string, data: SiteData = contentSiteData()) {
+  const list = getServicesByCategory(categorySlug, data);
   return {
     serviceCount: list.length,
     minPriceCents: Math.min(...list.map((service) => service.priceCents)),

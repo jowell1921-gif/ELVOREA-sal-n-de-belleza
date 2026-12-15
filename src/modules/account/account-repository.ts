@@ -2,6 +2,9 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 /** Estados en los que una cita sigue en pie (ocupa hora). */
 const ACTIVE = ["PENDING", "CONFIRMED"] as const;
+
+/** Quién pide la supresión: el propio cliente (por defecto) o un administrador (Fase 8). */
+export type DeletionRequester = { adminUserId: string } | null;
 const HISTORY_LIMIT = 50;
 
 export interface AccountProfile {
@@ -57,7 +60,7 @@ export interface AccountRepository {
   ): Promise<boolean>;
   leaveClub(email: string): Promise<boolean>;
   /** Supresión RGPD: anula las citas futuras, anonimiza la ficha y cierra todas las sesiones. */
-  deleteAccount(email: string, now: Date): Promise<boolean>;
+  deleteAccount(email: string, now: Date, requestedBy?: DeletionRequester): Promise<boolean>;
 }
 
 const APPOINTMENT_SELECT = {
@@ -195,7 +198,7 @@ export function createAccountRepository(prisma: PrismaClient): AccountRepository
       return count === 1;
     },
 
-    async deleteAccount(email, now) {
+    async deleteAccount(email, now, requestedBy = null) {
       return prisma.$transaction(async (tx) => {
         const customer = await tx.customer.findFirst({
           where: activeCustomer(email),
@@ -216,7 +219,10 @@ export function createAccountRepository(prisma: PrismaClient): AccountRepository
                 appointmentId: appointment.id,
                 fromStatus: appointment.status,
                 toStatus: "CANCELLED",
-                note: "Cuenta eliminada por el cliente.",
+                adminUserId: requestedBy?.adminUserId ?? null,
+                note: requestedBy
+                  ? "Datos del cliente suprimidos desde el panel."
+                  : "Cuenta eliminada por el cliente.",
               },
             });
           }

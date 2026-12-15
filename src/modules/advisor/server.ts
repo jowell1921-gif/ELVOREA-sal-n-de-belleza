@@ -6,6 +6,7 @@ import { reportError } from "@/lib/server/observability";
 import type { RateLimitRule } from "@/lib/server/rate-limit";
 import { getRateLimiter } from "@/lib/server/services";
 import { clubRepository } from "@/modules/club/server";
+import { getSiteData } from "@/modules/site/server";
 
 import type { PublicClubProgram } from "./advisor-knowledge";
 import { createAdvisorService, type AdvisorService } from "./advisor-service";
@@ -48,6 +49,7 @@ export function getAdvisorService(channel: "web" | "app" = "web"): AdvisorServic
       ? createGeminiClient({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL })
       : null,
     loadClub: loadPublicClub,
+    loadSiteData: getSiteData,
     ipRateLimiter: getRateLimiter(ADVISOR_RATE_LIMITS[channel]),
     dailyBudget: getRateLimiter({
       name: "advisor:gemini-daily",

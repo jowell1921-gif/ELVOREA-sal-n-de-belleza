@@ -12,7 +12,13 @@ const NAVIGATION: { href: string; label: string; permission?: AdminPermission }[
   { href: ADMIN_PATHS.home, label: "Resumen" },
   { href: ADMIN_PATHS.appointments, label: "Citas" },
   { href: ADMIN_PATHS.messages, label: "Mensajes" },
+  { href: ADMIN_PATHS.customers, label: "Clientes", permission: "customers:read" },
+  { href: ADMIN_PATHS.services, label: "Servicios", permission: "catalog:manage" },
+  { href: ADMIN_PATHS.team, label: "Profesionales", permission: "team:manage" },
+  { href: ADMIN_PATHS.schedule, label: "Horarios", permission: "schedule:manage" },
   { href: ADMIN_PATHS.club, label: "Beauty Club", permission: "club:manage" },
+  { href: ADMIN_PATHS.settings, label: "Configuración", permission: "settings:manage" },
+  { href: ADMIN_PATHS.users, label: "Usuarios", permission: "users:manage" },
   { href: ADMIN_PATHS.account, label: "Mi cuenta" },
 ];
 

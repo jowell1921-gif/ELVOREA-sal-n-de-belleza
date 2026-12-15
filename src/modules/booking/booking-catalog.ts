@@ -1,12 +1,13 @@
 import { getCategories, getCatalog } from "@/modules/catalog/catalog-repository";
+import type { SiteData } from "@/modules/site/site-data";
 import { getProfessionals } from "@/modules/team/team-repository";
 
 import type { CatalogIndex } from "./booking-wizard-state";
 
 /**
  * Lo que el asistente necesita mostrar, en datos planos (se envía del servidor al navegador).
- * Los precios y duraciones son solo informativos: al reservar, el servidor usa los de la base de
- * datos (sembrada desde el mismo contenido, E-011).
+ * Los precios y duraciones son solo informativos: al reservar, el servidor vuelve a leer los de la
+ * base de datos (E-030).
  */
 export interface BookingCatalog {
   categories: { slug: string; name: string; description: string }[];
@@ -23,10 +24,14 @@ export interface BookingCatalog {
   professionals: { slug: string; name: string; specialty: string }[];
 }
 
-export function buildBookingCatalog(): BookingCatalog {
+export function buildBookingCatalog(data: SiteData): BookingCatalog {
   return {
-    categories: getCategories().map(({ slug, name, description }) => ({ slug, name, description })),
-    services: getCatalog().flatMap((category) =>
+    categories: getCategories(data).map(({ slug, name, description }) => ({
+      slug,
+      name,
+      description,
+    })),
+    services: getCatalog(data).flatMap((category) =>
       category.services.map((service) => ({
         slug: service.slug,
         categorySlug: service.categorySlug,
@@ -38,7 +43,7 @@ export function buildBookingCatalog(): BookingCatalog {
         professionalSlugs: [...service.professionalSlugs],
       })),
     ),
-    professionals: getProfessionals().map(({ slug, name, specialty }) => ({
+    professionals: getProfessionals(data).map(({ slug, name, specialty }) => ({
       slug,
       name,
       specialty,

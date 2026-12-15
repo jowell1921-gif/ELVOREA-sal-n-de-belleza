@@ -4,6 +4,7 @@ import { getReadyRoutes, serviceCategoryHref } from "@/config/routes";
 import { isLegalEntityComplete } from "@/content/legal";
 import { siteUrl } from "@/lib/env";
 import { getCategories } from "@/modules/catalog/catalog-repository";
+import { getSiteData } from "@/modules/site/server";
 
 const LEGAL_PATHS = new Set(["/privacidad", "/cookies", "/aviso-legal"]);
 
@@ -11,9 +12,12 @@ const LEGAL_PATHS = new Set(["/privacidad", "/cookies", "/aviso-legal"]);
  * Sitemap: solo páginas construidas e indexables. Las secciones «en preparación» y las legales con
  * datos pendientes quedan fuera (no se indexan).
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const data = await getSiteData();
   const url = (path: string) => new URL(path, siteUrl).toString();
-  const legalReady = isLegalEntityComplete();
+  const legalReady = isLegalEntityComplete(data.legal);
 
   const sectionPaths = getReadyRoutes()
     .map((route) => route.href)
@@ -28,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: LEGAL_PATHS.has(path) ? 0.2 : 0.8,
     })),
-    ...getCategories().map((category) => ({
+    ...getCategories(data).map((category) => ({
       url: url(serviceCategoryHref(category.slug)),
       changeFrequency: "monthly" as const,
       priority: 0.7,

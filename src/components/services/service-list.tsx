@@ -1,19 +1,27 @@
 import Link from "next/link";
 
 import { bookingHref } from "@/config/routes";
-import type { Service } from "@/content/schemas";
+import type { Professional, Service } from "@/content/schemas";
 import { formatDuration, formatPrice } from "@/lib/format";
-import { getProfessionalsBySlugs } from "@/modules/team/team-repository";
 
 /**
  * Carta de servicios de una categoría: nombre, precio, duración, descripción y profesionales. Cada
  * profesional y el enlace final llevan a la reserva con el servicio (y el profesional) ya elegidos.
  */
-export function ServiceList({ services }: { services: Service[] }) {
+export function ServiceList({
+  services,
+  professionals,
+}: {
+  services: Service[];
+  /** Equipo vigente (instantánea de la web), en su orden. */
+  professionals: Professional[];
+}) {
   return (
     <ul className="divide-ink/15 border-ink/15 divide-y border-y">
       {services.map((service) => {
-        const team = getProfessionalsBySlugs(service.professionalSlugs);
+        const team = professionals.filter((person) =>
+          service.professionalSlugs.includes(person.slug),
+        );
         return (
           <li key={service.slug} id={service.slug} className="group scroll-mt-28 py-8">
             <div className="flex items-baseline gap-3">

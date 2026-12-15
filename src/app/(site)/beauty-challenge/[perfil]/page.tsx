@@ -14,6 +14,7 @@ import {
   getChallengeProfile,
   getChallengeProfiles,
 } from "@/modules/challenge/challenge-repository";
+import { getSiteData } from "@/modules/site/server";
 
 /**
  * Página pública de cada perfil: es lo que se comparte (D3). Muestra el perfil y sus servicios,
@@ -31,7 +32,7 @@ export async function generateMetadata(
   const { perfil } = await props.params;
   const profile = getChallengeProfile(perfil);
   if (!profile) return {};
-  const view = buildProfileView(profile);
+  const view = buildProfileView(profile, await getSiteData());
   const base = buildPageMetadata({
     title: `Perfil ${profile.name} del Beauty Challenge`,
     description: profile.summary,
@@ -61,7 +62,7 @@ export default async function ChallengeProfilePage(props: PageProps<"/beauty-cha
   const { perfil } = await props.params;
   const profile = getChallengeProfile(perfil);
   if (!profile) notFound();
-  const view = buildProfileView(profile);
+  const view = buildProfileView(profile, await getSiteData());
 
   return (
     <>

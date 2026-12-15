@@ -10,12 +10,13 @@ import { Testimonials } from "@/components/home/testimonials";
 import { VisitUs } from "@/components/home/visit-us";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBeautySalonJsonLd } from "@/lib/structured-data";
+import { getSiteData } from "@/modules/site/server";
 
 /** Home: página estática generada en la compilación (Server Components, sin datos dinámicos). */
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <>
-      <JsonLd data={buildBeautySalonJsonLd()} />
+      <JsonLd data={buildBeautySalonJsonLd(await getSiteData())} />
       <Hero />
       <SalonIntro />
       <FeaturedServices />

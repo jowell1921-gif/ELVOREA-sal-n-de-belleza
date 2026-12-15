@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { getPendingRoutes } from "@/config/routes";
 import { serviceCategories } from "@/content/catalog";
@@ -6,8 +6,17 @@ import { serviceCategories } from "@/content/catalog";
 import robots from "./robots";
 import sitemap from "./sitemap";
 
+// Sin base de datos en las pruebas unitarias: la web usa el contenido de partida (E-030).
+vi.mock("@/modules/site/server", async () => {
+  const { contentSiteData } = await import("@/modules/site/site-data");
+  return { getSiteData: async () => contentSiteData() };
+});
+
 describe("sitemap.xml", () => {
-  const urls = sitemap().map((entry) => new URL(entry.url).pathname);
+  let urls: string[] = [];
+  beforeAll(async () => {
+    urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
+  });
 
   it("incluye la home, las secciones construidas y cada categoría de servicios", () => {
     expect(urls).toContain("/");

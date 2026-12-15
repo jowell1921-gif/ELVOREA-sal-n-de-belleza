@@ -4,10 +4,11 @@ import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { OpeningHours } from "@/components/salon/opening-hours";
 import { routes } from "@/config/routes";
-import { salon } from "@/content/salon";
+import { getSiteData } from "@/modules/site/server";
 
 /** Ubicación y horarios, leídos de la configuración del salón (fuente única). */
-export function VisitUs() {
+export async function VisitUs() {
+  const { salon } = await getSiteData();
   return (
     <section aria-labelledby="visitanos-title" className="py-24 lg:py-32">
       <Container className="grid gap-14 lg:grid-cols-12 lg:gap-10">
@@ -47,7 +48,7 @@ export function VisitUs() {
 
         <div className="reveal lg:col-span-5 lg:col-start-8">
           <h3 className="text-subtitle">Horario</h3>
-          <OpeningHours className="mt-4" />
+          <OpeningHours hours={salon.openingHours} className="mt-4" />
         </div>
       </Container>
     </section>

@@ -1,8 +1,8 @@
 import { serviceCategoryHref } from "@/config/routes";
 import type { Weekday } from "@/content/schemas";
-import { salon } from "@/content/salon";
 import { siteUrl } from "@/lib/env";
 import { getCatalog } from "@/modules/catalog/catalog-repository";
+import type { SiteData } from "@/modules/site/site-data";
 
 /**
  * Datos estructurados Schema.org (JSON-LD). Se generan a partir de las mismas fuentes que la web,
@@ -22,7 +22,8 @@ const schemaDays: Record<Weekday, string> = {
 const absoluteUrl = (path: string) => new URL(path, siteUrl).toString();
 
 /** Salón de belleza (BeautySalon, subtipo de LocalBusiness) con horario y carta de servicios. */
-export function buildBeautySalonJsonLd() {
+export function buildBeautySalonJsonLd(data: SiteData) {
+  const { salon } = data;
   return {
     "@context": "https://schema.org",
     "@type": "BeautySalon",
@@ -57,7 +58,7 @@ export function buildBeautySalonJsonLd() {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Servicios",
-      itemListElement: getCatalog().map((category) => ({
+      itemListElement: getCatalog(data).map((category) => ({
         "@type": "OfferCatalog",
         name: category.name,
         url: absoluteUrl(serviceCategoryHref(category.slug)),

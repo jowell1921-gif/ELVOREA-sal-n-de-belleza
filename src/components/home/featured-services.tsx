@@ -6,13 +6,14 @@ import { SalonImage } from "@/components/media/salon-image";
 import { routes } from "@/config/routes";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { getFeaturedByCategory } from "@/modules/catalog/catalog-repository";
+import { getSiteData } from "@/modules/site/server";
 
 /**
  * Servicios destacados presentados como la carta de precios de un salón: nombre, línea de puntos
  * y precio. Más propio del oficio que una rejilla de tarjetas iguales.
  */
-export function FeaturedServices() {
-  const categories = getFeaturedByCategory();
+export async function FeaturedServices() {
+  const categories = getFeaturedByCategory(await getSiteData());
 
   return (
     <section aria-labelledby="servicios-title" className="py-24 lg:py-32">

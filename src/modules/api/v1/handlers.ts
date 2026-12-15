@@ -39,6 +39,7 @@ import { getContactService } from "@/modules/contact/server";
 import { LOGIN_CODE_TTL_MINUTES } from "@/modules/customer-auth/customer-auth-api";
 import { getCustomerAuthService } from "@/modules/customer-auth/server";
 import { getGalleryCategories, getGalleryEntries } from "@/modules/gallery/gallery-repository";
+import { getSiteData } from "@/modules/site/server";
 import { getProfessionals } from "@/modules/team/team-repository";
 
 import { ApiError } from "../errors";
@@ -84,6 +85,7 @@ const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "satur
 // ─── Público ─────────────────────────────────────────────────────────────────────────────────
 
 export async function getSalon(): Promise<Response> {
+  const { salon } = await getSiteData();
   const body: Out<typeof contract.salonSchema> = {
     name: salon.name,
     isDemo: salon.isDemo,
@@ -111,8 +113,9 @@ export async function getSalon(): Promise<Response> {
 }
 
 export async function getServices(): Promise<Response> {
+  const data = await getSiteData();
   const body: Out<typeof contract.catalogSchema> = {
-    categories: getCatalog().map((category) => ({
+    categories: getCatalog(data).map((category) => ({
       slug: category.slug,
       name: category.name,
       description: category.description,
@@ -133,9 +136,10 @@ export async function getServices(): Promise<Response> {
 }
 
 export async function getProfessionalList(): Promise<Response> {
-  const catalog = getCatalog().flatMap((category) => category.services);
+  const data = await getSiteData();
+  const catalog = getCatalog(data).flatMap((category) => category.services);
   const body: Out<typeof contract.professionalsSchema> = {
-    professionals: getProfessionals().map((professional) => ({
+    professionals: getProfessionals(data).map((professional) => ({
       slug: professional.slug,
       name: professional.name,
       specialty: professional.specialty,
@@ -185,6 +189,7 @@ export async function getClubProgram(): Promise<Response> {
 // ─── Beauty Challenge ────────────────────────────────────────────────────────────────────────
 
 export async function getChallenge(): Promise<Response> {
+  const challengeData = await getSiteData();
   const body: Out<typeof contract.challengeSchema> = {
     rules: [...challengeRules],
     questions: getChallengeQuestions().map((question) => ({
@@ -210,7 +215,7 @@ export async function getChallenge(): Promise<Response> {
       summary: profile.summary,
       shareUrl: absolute(challengeProfileHref(profile.slug)),
       image: image(profile.imageKey as ImageKey),
-      services: getProfileServices(profile).map((service) => ({
+      services: getProfileServices(profile, challengeData).map((service) => ({
         slug: service.slug,
         name: service.name,
         durationMinutes: service.durationMinutes,

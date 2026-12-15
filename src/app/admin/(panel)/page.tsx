@@ -3,9 +3,11 @@ import Link from "next/link";
 
 import { AppointmentStatusBadge } from "@/components/admin/appointment-status-badge";
 import { formatDateTime } from "@/components/admin/format";
+import { ServiceDistribution, WeeklyVisitsChart } from "@/components/admin/stats-charts";
 import { salon } from "@/content/salon";
 import { getPrisma } from "@/lib/server/db";
 import { requireAdmin } from "@/modules/admin/guard";
+import { createStatsRepository, STATS_PERIODS } from "@/modules/admin/stats/stats-repository";
 import { createMessageAdminRepository } from "@/modules/admin/messages/message-admin-repository";
 import {
   CONTACT_STATUS_LABELS,
@@ -18,21 +20,21 @@ import { minutesToTime, toLocalDate, toLocalMinutes } from "@/modules/booking/zo
 export const metadata: Metadata = { title: "Resumen" };
 
 /**
- * Resumen del panel con datos reales de la base de datos: citas de hoy, solicitudes pendientes y
- * mensajes. Las estadísticas llegan en la Fase 8: no se muestran cifras inventadas.
+ * Resumen del panel con datos reales de la base de datos: citas de hoy, solicitudes pendientes,
+ * estadísticas (Fase 8) y mensajes. Nunca se muestran cifras inventadas: sin datos, estado vacío.
  */
 export default async function AdminHomePage({ searchParams }: PageProps<"/admin">) {
   await requireAdmin("messages:read");
   const repository = createMessageAdminRepository(getPrisma());
   const now = new Date();
-  const [counts, latest, agenda] = await Promise.all([
+  const today = toLocalDate(now, salon.timezone);
+  const [counts, latest, agenda, stats] = await Promise.all([
     repository.countByStatus(),
     repository.list({ status: "NEW", page: 1 }),
-    createAppointmentAdminRepository(getPrisma(), salon.timezone).dashboard(
-      toLocalDate(now, salon.timezone),
-      now,
-    ),
+    createAppointmentAdminRepository(getPrisma(), salon.timezone).dashboard(today, now),
+    createStatsRepository(getPrisma(), salon.timezone).overview(today, now),
   ]);
+  const weeklyTotal = stats.weeks.reduce((sum, week) => sum + week.count, 0);
   const time = (date: Date) => minutesToTime(toLocalMinutes(date, salon.timezone));
   const { error } = await searchParams;
 
@@ -89,6 +91,81 @@ export default async function AdminHomePage({ searchParams }: PageProps<"/admin"
         )}
       </section>
 
+      <section aria-labelledby="indicators-title">
+        <h2 id="indicators-title" className="sr-only">
+          Indicadores
+        </h2>
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div className="border-ink/15 rounded-sm border bg-white p-5">
+            <dt className="text-ink-soft">
+              Citas en los próximos {STATS_PERIODS.upcomingDays} días
+            </dt>
+            <dd className="text-3xl tabular-nums">{stats.upcoming}</dd>
+          </div>
+          <div className="border-ink/15 rounded-sm border bg-white p-5">
+            <dt className="text-ink-soft">Visitas en las últimas {STATS_PERIODS.weeks} semanas</dt>
+            <dd className="text-3xl tabular-nums">{weeklyTotal}</dd>
+          </div>
+          <div className="border-ink/15 rounded-sm border bg-white p-5">
+            <dt className="text-ink-soft">
+              Clientes que repiten ({STATS_PERIODS.repeatMonths} meses)
+            </dt>
+            <dd className="text-3xl tabular-nums">
+              {stats.repeat.customers === 0 ? (
+                "—"
+              ) : (
+                <>
+                  {stats.repeat.repeat}
+                  <span className="text-ink-soft text-base">
+                    {" "}
+                    de {stats.repeat.customers} ({stats.repeat.percent} %)
+                  </span>
+                </>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
+        <section aria-labelledby="visits-title" className="space-y-4">
+          <div>
+            <h2 id="visits-title" className="text-xl font-semibold">
+              Evolución de visitas
+            </h2>
+            <p className="text-ink-soft text-sm">
+              Citas completadas por semana (de lunes a domingo), últimas {STATS_PERIODS.weeks}{" "}
+              semanas.
+            </p>
+          </div>
+          {weeklyTotal === 0 ? (
+            <p className="text-ink-soft">
+              Todavía no hay visitas completadas. Aparecerán al marcar citas como completadas en la
+              agenda.
+            </p>
+          ) : (
+            <WeeklyVisitsChart weeks={stats.weeks} />
+          )}
+        </section>
+
+        <section aria-labelledby="services-title" className="space-y-4">
+          <div>
+            <h2 id="services-title" className="text-xl font-semibold">
+              Servicios más reservados
+            </h2>
+            <p className="text-ink-soft text-sm">
+              Citas de los últimos {STATS_PERIODS.servicesDays} días, sin las anuladas (
+              {stats.services.total} en total).
+            </p>
+          </div>
+          {stats.services.items.length === 0 ? (
+            <p className="text-ink-soft">Todavía no hay reservas en este periodo.</p>
+          ) : (
+            <ServiceDistribution items={stats.services.items} />
+          )}
+        </section>
+      </div>
+
       <section aria-labelledby="counts-title">
         <h2 id="counts-title" className="text-xl font-semibold">
           Mensajes de contacto
@@ -128,11 +205,6 @@ export default async function AdminHomePage({ searchParams }: PageProps<"/admin"
           </ul>
         )}
       </section>
-
-      <p className="text-ink-soft max-w-2xl">
-        Las estadísticas (servicios más reservados, clientes recurrentes, evolución de visitas)
-        llegarán con el panel completo.
-      </p>
     </div>
   );
 }

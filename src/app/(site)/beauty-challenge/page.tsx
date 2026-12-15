@@ -11,6 +11,7 @@ import {
   buildQuestionViews,
   getChallengeProfiles,
 } from "@/modules/challenge/challenge-repository";
+import { getSiteData } from "@/modules/site/server";
 
 export const metadata = buildPageMetadata({
   title: "Beauty Challenge",
@@ -23,9 +24,10 @@ export const metadata = buildPageMetadata({
  * Beauty Challenge (Fase 6). La página es estática: el servidor prepara preguntas y perfiles
  * (imágenes resueltas, precios de la carta) y el juego, en el navegador, solo gestiona el recorrido.
  */
-export default function BeautyChallengePage() {
+export default async function BeautyChallengePage() {
+  const data = await getSiteData();
   const questions = buildQuestionViews();
-  const profiles = getChallengeProfiles().map(buildProfileView);
+  const profiles = getChallengeProfiles().map((profile) => buildProfileView(profile, data));
 
   return (
     <>

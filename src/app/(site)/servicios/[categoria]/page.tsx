@@ -9,27 +9,33 @@ import { ServiceList } from "@/components/services/service-list";
 import { ButtonLink } from "@/components/ui/button";
 import { bookingHref, routes, serviceCategoryHref } from "@/config/routes";
 import { isImageKey } from "@/content/images";
-import { salon } from "@/content/salon";
 import { buildPageMetadata } from "@/lib/seo";
 import {
   getCategories,
   getCategoryBySlug,
   getServicesByCategory,
 } from "@/modules/catalog/catalog-repository";
+import { getSiteData } from "@/modules/site/server";
+import { getProfessionals } from "@/modules/team/team-repository";
 
-/** Una página estática por categoría: URL amigable y contenido propio para el SEO local. */
-export const dynamicParams = false;
+/**
+ * Una página estática por categoría: URL amigable y contenido propio para el SEO local. Las
+ * categorías creadas después en el panel se generan al primer acceso (E-030).
+ */
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return getCategories().map((category) => ({ categoria: category.slug }));
+export async function generateStaticParams() {
+  return getCategories(await getSiteData()).map((category) => ({ categoria: category.slug }));
 }
 
 export async function generateMetadata(
   props: PageProps<"/servicios/[categoria]">,
 ): Promise<Metadata> {
   const { categoria } = await props.params;
-  const category = getCategoryBySlug(categoria);
+  const data = await getSiteData();
+  const category = getCategoryBySlug(categoria, data);
   if (!category) return {};
+  const { salon } = data;
   return buildPageMetadata({
     title: `${category.name} en ${salon.address.city}`,
     description: `${category.description} Consulta duración, precio y profesionales en ${salon.name}.`,
@@ -39,11 +45,12 @@ export async function generateMetadata(
 
 export default async function ServiceCategoryPage(props: PageProps<"/servicios/[categoria]">) {
   const { categoria } = await props.params;
-  const category = getCategoryBySlug(categoria);
+  const data = await getSiteData();
+  const category = getCategoryBySlug(categoria, data);
   if (!category) notFound();
 
-  const services = getServicesByCategory(category.slug);
-  const otherCategories = getCategories().filter((other) => other.slug !== category.slug);
+  const services = getServicesByCategory(category.slug, data);
+  const otherCategories = getCategories(data).filter((other) => other.slug !== category.slug);
 
   return (
     <>
@@ -60,7 +67,7 @@ export default async function ServiceCategoryPage(props: PageProps<"/servicios/[
       <Container className="grid gap-14 pb-24 lg:grid-cols-12 lg:gap-10 lg:pb-32">
         <div className="lg:col-span-7">
           <h2 className="sr-only">Servicios de {category.name.toLowerCase()}</h2>
-          <ServiceList services={services} />
+          <ServiceList services={services} professionals={getProfessionals(data)} />
           <p className="text-ink-soft mt-6 text-sm">
             Precios y duraciones ficticios de demostración. Los precios «desde» dependen del largo y
             del tipo de cabello.

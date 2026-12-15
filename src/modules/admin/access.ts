@@ -58,6 +58,20 @@ export const ADMIN_PERMISSIONS = {
   "messages:delete": ["OWNER"],
   /** Condiciones del Beauty Club: niveles, umbrales y beneficios (E-019). */
   "club:manage": ["OWNER"],
+  /** Fase 8 (E-030). Fichas de clientes: el equipo las consulta para atender. */
+  "customers:read": ["OWNER", "STAFF"],
+  /** Supresión de los datos de un cliente (RGPD). */
+  "customers:delete": ["OWNER"],
+  /** Categorías y servicios de la carta. */
+  "catalog:manage": ["OWNER"],
+  /** Profesionales, sus servicios, horario semanal y ausencias. */
+  "team:manage": ["OWNER"],
+  /** Horario comercial y días de cierre. */
+  "schedule:manage": ["OWNER"],
+  /** Datos del salón, reglas de reserva y datos legales. */
+  "settings:manage": ["OWNER"],
+  /** Usuarios del panel: rol y alta/baja. */
+  "users:manage": ["OWNER"],
 } as const satisfies Record<string, readonly AdminRole[]>;
 
 export type AdminPermission = keyof typeof ADMIN_PERMISSIONS;

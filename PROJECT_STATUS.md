@@ -1,10 +1,10 @@
 # ELVOREA — Estado del proyecto
 
-_Última actualización: 2026-12-14_
+_Última actualización: 2026-12-15_
 
 ## Fase actual
 
-**Fase 8 — Panel administrativo completo**: en curso.
+**Fase 9 — Auditoría final**: en curso.
 
 ## Fases cerradas
 
@@ -16,7 +16,22 @@ _Última actualización: 2026-12-14_
 - **Fase 5** (aprobada el 2026-12-14): Beauty Club y «Mi cuenta». Decisiones E-018 y E-019.
 - **Fase 5B** (aprobada el 2026-12-14): API `/api/v1` para la app móvil, fotos en todos los huecos y en alta definición. Decisiones E-020 a E-023.
 - **Fase 7** (aprobada el 2026-12-14): Beauty Advisor con Gemini (nivel gratuito) y modo básico, widget «Elvorea IA» y operaciones en `/api/v1` (E-029).
+- **Fase 8** (aprobada el 2026-12-15): panel administrativo completo (dashboard, clientes, servicios, profesionales, horarios, configuración y usuarios). La web pública lee de la base de datos. Decisión E-030.
 - **Fase 6** (aprobada el 2026-12-14): Beauty Challenge (E-024) y ajustes de diseño del propietario: fotos de la Home, tipografía Fraunces, logotipo en oro, sello giratorio, «Inicio», fusión de Barbería, hero «fila de espejos» provisional y óvalo dorado en los botones (E-025 a E-028).
+
+## Fase 8: qué está hecho
+
+| Área                                                                                                                                             | Estado |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Web pública desde la base de datos (`getSiteData`), regenerada al guardar en el panel y cada hora, con respaldo en `src/content/` (D1)           | ✅     |
+| Resumen: citas de hoy y próximos 7 días, pendientes, visitas por semana (gráfico SVG con tabla), servicios más reservados y clientes que repiten | ✅     |
+| Clientes: búsqueda por nombre, correo o teléfono; ficha con citas, visitas, nivel del club y consentimientos; supresión RGPD (propietario)       | ✅     |
+| Servicios y categorías: alta, edición, profesionales asignados, desactivar o borrar según historial (D2)                                         | ✅     |
+| Profesionales: datos, servicios, horario semanal con jornada partida y ausencias                                                                 | ✅     |
+| Horarios: horario comercial y días de cierre, con aviso de citas afectadas                                                                       | ✅     |
+| Configuración: contacto y ubicación, reglas de reserva y datos legales del titular                                                               | ✅     |
+| Usuarios del panel: rol y acceso, sin poder quitarse permisos uno mismo y con un propietario siempre activo                                      | ✅     |
+| Permisos por sección comprobados en el servidor en cada página y acción                                                                          | ✅     |
 
 ## Fase 7: qué está hecho
 
@@ -144,14 +159,15 @@ _Última actualización: 2026-12-14_
 - **Hero provisional (E-027):** «Entra como eres. Sal como quieras.» con tres espejos en arco; óvalo dorado al pasar el ratón por todos los botones.
 - **Marca y carta (E-026):** logotipo ELVOREA en oro pulido con reflejo animado; sello giratorio con la «E» en el hero; «Inicio» en la navegación; «Barbería» fusionada con Peluquería masculina (8 categorías). En una base de datos ya sembrada, `npm run db:seed` mueve los dos servicios de barba y borra la categoría vacía.
 - **Equipo:** sección y página retiradas (E-020); los profesionales siguen en la reserva.
-- **Datos legales del titular:** pendientes en `src/content/legal.ts`. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
+- **Datos legales del titular:** pendientes; se completan en «Configuración» del panel (E-030). Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
 - **Lighthouse:** aún no medido formalmente (Fase 9).
 - **Beauty Advisor:** sin `GEMINI_API_KEY` responde en modo básico. El límite diario es por instancia si no hay Upstash (en producción se comparte con Upstash).
 - **Beauty Challenge:** las respuestas reutilizan fotos de otras secciones (D1); se pueden sustituir hueco a hueco (`challenge.*` en el registro de imágenes).
 - **Beneficios del Beauty Club:** todos en borrador hasta que el propietario los apruebe en el panel; mientras, la web dice «El salón está preparando los beneficios».
 - **Cambio de correo de la cuenta:** no se ofrece (el correo es la identidad, E-004); se pide al salón.
 - **Limpieza de códigos, sesiones caducadas y reservas antiguas:** pendiente de la tarea programada (P-003, Fase 10).
-- **Gestión de servicios, profesionales, horarios y cierres desde el panel:** Fase 8. Hasta entonces se editan en `src/content/` y se cargan con `npm run db:seed`.
+- **Panel sin pruebas E2E con sesión:** en las pruebas el acceso de Supabase es ficticio, así que el E2E solo comprueba que las rutas del panel exigen sesión; la lógica del panel se prueba contra PostgreSQL real (`tests/db/admin.test.ts`).
+- **Fotos de la carta y del equipo:** se eligen del registro de imágenes; subir fotos nuevas desde el panel no está incluido (se añaden en `public/images/` y en `IMAGE_ASSETS.md`).
 - **Cambiar la hora de una cita:** se anula y se reserva otra (o se pide al salón); no hay reprogramación directa.
 - **Docker Desktop en Windows:** si deja de responder, cerrar sus procesos, ejecutar `wsl --shutdown` y volver a abrirlo.
 - **App móvil:** la app no usa captcha; la atestación (Play Integrity / App Attest) queda para la Fase 10. El token de la app no se renueva: a los 30 días se pide un código nuevo.
@@ -159,7 +175,7 @@ _Última actualización: 2026-12-14_
 
 ## Próximos pasos
 
-1. Fase 8: panel administrativo completo (en curso).
+1. Fase 9: auditoría final (pruebas, seguridad, SEO, accesibilidad, responsive, rendimiento y documentación).
 2. Aprobar en el panel los beneficios del Beauty Club que se quieran publicar.
 3. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
 4. App Flutter (proyecto aparte) sobre `docs/api/openapi.json` y `docs/flutter/`.

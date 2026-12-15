@@ -6,23 +6,25 @@ import { OpeningHours } from "@/components/salon/opening-hours";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { bookingHref, routes } from "@/config/routes";
-import { salon } from "@/content/salon";
+import { salon as brand } from "@/content/salon";
+import { getSiteData } from "@/modules/site/server";
 import { buildOsmLinkUrl } from "@/lib/maps";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildBeautySalonJsonLd } from "@/lib/structured-data";
 
 export const metadata = buildPageMetadata({
   title: "Contacto, horario y ubicación",
-  description: `Dirección, teléfono, WhatsApp, horario y mapa de ${salon.name}. Escríbenos o reserva tu cita online.`,
+  description: `Dirección, teléfono, WhatsApp, horario y mapa de ${brand.name}. Escríbenos o reserva tu cita online.`,
   path: routes.contact.href,
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { salon } = await getSiteData();
   const fullAddress = `${salon.address.street}, ${salon.address.postalCode} ${salon.address.city}`;
 
   return (
     <>
-      <JsonLd data={buildBeautySalonJsonLd()} />
+      <JsonLd data={buildBeautySalonJsonLd(await getSiteData())} />
       <PageHeader
         title="Contacto y ubicación"
         breadcrumbs={[{ name: "Contacto", path: routes.contact.href }]}
@@ -68,7 +70,7 @@ export default function ContactPage() {
           </p>
 
           <h2 className="text-subtitle mt-12">Horario</h2>
-          <OpeningHours className="mt-4" />
+          <OpeningHours hours={salon.openingHours} className="mt-4" />
 
           <ButtonLink href={bookingHref()} className="mt-10">
             Reservar cita

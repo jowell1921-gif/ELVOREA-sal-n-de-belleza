@@ -8,6 +8,7 @@ import { routes } from "@/config/routes";
 import { salon } from "@/content/salon";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildBookingCatalog } from "@/modules/booking/booking-catalog";
+import { getSiteData } from "@/modules/site/server";
 
 export const metadata = buildPageMetadata({
   title: "Reservar cita online",
@@ -19,7 +20,7 @@ export const metadata = buildPageMetadata({
  * La página es estática; el asistente se ejecuta en el navegador (lee la URL y consulta la agenda
  * a la API). Mientras carga, se muestra un aviso en lugar de un hueco vacío.
  */
-export default function BookingPage() {
+export default async function BookingPage() {
   return (
     <>
       <PageHeader
@@ -43,7 +44,7 @@ export default function BookingPage() {
             </p>
           }
         >
-          <BookingWizard catalog={buildBookingCatalog()} />
+          <BookingWizard catalog={buildBookingCatalog(await getSiteData())} />
         </Suspense>
       </Container>
     </>

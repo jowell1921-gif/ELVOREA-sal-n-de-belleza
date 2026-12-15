@@ -4,6 +4,8 @@ import { secondsUntil, type RateLimiter } from "@/lib/server/rate-limit";
 import { advisorRequestSchema, type AdvisorReply } from "./advisor-api";
 import { answerWithRules } from "./advisor-fallback";
 import { isHealthQuestion, redactPersonalData } from "./advisor-guard";
+import type { SiteData } from "@/modules/site/site-data";
+
 import { buildKnowledge, type PublicClubProgram } from "./advisor-knowledge";
 import { buildSystemInstruction, cleanReply, linksForReply } from "./advisor-prompt";
 import type { GeminiClient, GeminiFailure, GeminiTurn } from "./gemini-client";
@@ -22,6 +24,8 @@ export interface AdvisorServiceDeps {
   gemini: GeminiClient | null;
   /** Programa del Beauty Club publicado (niveles y ventajas aprobadas); null si no está activo. */
   loadClub: () => Promise<PublicClubProgram | null>;
+  /** Carta, equipo y horario vigentes (los del panel); sin ella, el contenido de partida. */
+  loadSiteData?: () => Promise<SiteData>;
   /** Límite por origen (huella de la IP). */
   ipRateLimiter: RateLimiter;
   /** Presupuesto diario global de llamadas a Gemini (protege la cuota gratuita). */
@@ -53,11 +57,12 @@ export function createAdvisorService(deps: AdvisorServiceDeps) {
   let configErrorReported = false;
 
   async function loadKnowledge() {
+    const data = deps.loadSiteData ? await deps.loadSiteData() : undefined;
     try {
-      return buildKnowledge(await deps.loadClub());
+      return buildKnowledge(await deps.loadClub(), data);
     } catch (error) {
       deps.reportError(error, { step: "advisor.club" });
-      return buildKnowledge(null);
+      return buildKnowledge(null, data);
     }
   }
 

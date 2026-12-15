@@ -6,6 +6,7 @@ import { routes, type RouteKey } from "@/config/routes";
 import { isLegalEntityComplete, LEGAL_UPDATED } from "@/content/legal";
 import { getLegalDocument, type LegalDocumentKey } from "@/content/legal-texts";
 import { buildPageMetadata } from "@/lib/seo";
+import { getSiteData } from "@/modules/site/server";
 
 import { LegalDocument } from "./legal-document";
 
@@ -19,19 +20,21 @@ const descriptions: Record<LegalDocumentKey, string> = {
  * Metadatos de una página legal. Mientras falte algún dato del titular, no se indexa (un texto legal
  * incompleto no debe aparecer en buscadores).
  */
-export function legalPageMetadata(key: LegalDocumentKey & RouteKey): Metadata {
+export async function legalPageMetadata(key: LegalDocumentKey & RouteKey): Promise<Metadata> {
+  const { legal } = await getSiteData();
   return {
     ...buildPageMetadata({
       title: routes[key].label,
       description: descriptions[key],
       path: routes[key].href,
     }),
-    ...(isLegalEntityComplete() ? {} : { robots: { index: false, follow: true } }),
+    ...(isLegalEntityComplete(legal) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
-export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey & RouteKey }) {
+export async function LegalPage({ documentKey }: { documentKey: LegalDocumentKey & RouteKey }) {
   const route = routes[documentKey];
+  const { legal } = await getSiteData();
   return (
     <>
       <PageHeader title={route.label} breadcrumbs={[{ name: route.label, path: route.href }]}>
@@ -39,13 +42,13 @@ export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey & Rou
       </PageHeader>
       <Container className="pb-24 lg:pb-32">
         <article className="max-w-3xl">
-          {isLegalEntityComplete() ? null : (
+          {isLegalEntityComplete(legal) ? null : (
             <p className="border-bronze/40 bg-cream-deep mb-12 rounded-sm border p-4 text-[0.9375rem]">
               Faltan algunos datos del titular, marcados como pendientes. Se completarán antes de
               publicar la web para un negocio real.
             </p>
           )}
-          <LegalDocument sections={getLegalDocument(documentKey)} />
+          <LegalDocument sections={getLegalDocument(documentKey, legal)} />
         </article>
       </Container>
     </>

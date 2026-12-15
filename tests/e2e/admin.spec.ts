@@ -12,6 +12,16 @@ test.describe("panel de administración sin sesión", () => {
     "/admin/mensajes",
     "/admin/mensajes/6f1c2b9e-0d3a-4f5b-9c1e-2a7b8c9d0e1f",
     "/admin/beauty-club",
+    // Fase 8 (E-030).
+    "/admin/clientes",
+    "/admin/clientes/6f1c2b9e-0d3a-4f5b-9c1e-2a7b8c9d0e1f",
+    "/admin/servicios",
+    "/admin/servicios/6f1c2b9e-0d3a-4f5b-9c1e-2a7b8c9d0e1f",
+    "/admin/profesionales",
+    "/admin/profesionales/6f1c2b9e-0d3a-4f5b-9c1e-2a7b8c9d0e1f",
+    "/admin/horarios",
+    "/admin/configuracion",
+    "/admin/usuarios",
     "/admin/cuenta",
     "/admin/verificacion",
   ]) {

@@ -8,6 +8,7 @@ import { isImageKey } from "@/content/images";
 import { formatPrice } from "@/lib/format";
 import { buildPageMetadata } from "@/lib/seo";
 import { getCatalog } from "@/modules/catalog/catalog-repository";
+import { getSiteData } from "@/modules/site/server";
 
 export const metadata = buildPageMetadata({
   title: "Servicios y precios",
@@ -16,8 +17,29 @@ export const metadata = buildPageMetadata({
   path: routes.services.href,
 });
 
-export default function ServicesPage() {
-  const catalog = getCatalog();
+/** Datos del panel (E-030): se regenera al guardar en el panel y, como red de seguridad, cada hora. */
+export const revalidate = 3600;
+
+/** «8» → «Ocho»: el número de especialidades sale de la carta vigente. */
+const NUMBER_WORDS = [
+  "Cero",
+  "Una",
+  "Dos",
+  "Tres",
+  "Cuatro",
+  "Cinco",
+  "Seis",
+  "Siete",
+  "Ocho",
+  "Nueve",
+  "Diez",
+  "Once",
+  "Doce",
+];
+
+export default async function ServicesPage() {
+  const catalog = getCatalog(await getSiteData());
+  const count = NUMBER_WORDS[catalog.length] ?? String(catalog.length);
 
   return (
     <>
@@ -26,8 +48,9 @@ export default function ServicesPage() {
         breadcrumbs={[{ name: "Servicios", path: routes.services.href }]}
       >
         <p>
-          Ocho especialidades en un mismo salón. Elige una para ver cada servicio con su duración,
-          su precio y quién lo realiza. Precios ficticios de demostración.
+          {count} {catalog.length === 1 ? "especialidad" : "especialidades"} en un mismo salón.
+          Elige una para ver cada servicio con su duración, su precio y quién lo realiza. Precios
+          ficticios de demostración.
         </p>
       </PageHeader>
 
