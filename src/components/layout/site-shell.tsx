@@ -11,17 +11,18 @@ import { SiteHeader } from "./site-header";
 import { SkipLink } from "./skip-link";
 
 /**
- * Estructura de la web pública: aviso de demo, cabecera, contenido, pie, reserva flotante, Beauty
+ * Estructura de la web pública: ventana de aviso de demo, cabecera, contenido, pie, reserva flotante, Beauty
  * Advisor y banner de cookies. La usan el layout de `(site)` y la página 404 (que vive fuera de ese grupo).
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SkipLink />
-      {/* El banner de cookies va al principio del documento (E-031): el navegador lo recibe y lo
-          pinta con la primera parte del HTML, y quien navega con teclado lo encuentra pronto. */}
-      <CookieConsent />
+      {/* Ventana de demostración y banner de cookies al principio del documento (E-031, E-033): el
+          navegador los pinta con la primera parte del HTML y quien usa teclado o lector de
+          pantalla los encuentra primero. */}
       <DemoNotice />
+      <CookieConsent />
       <SiteHeader />
       <main id="contenido" tabIndex={-1} className="outline-none">
         {children}

@@ -1,5 +1,6 @@
 import { CONSENT_COOKIE } from "@/modules/consent/consent";
 import { CUSTOMER_SESSION_COOKIE } from "@/modules/customer-auth/session-cookie";
+import { DEMO_NOTICE_COOKIE } from "@/modules/demo/demo-notice";
 
 import { legalEntity, legalValue, type LegalEntity } from "./legal";
 import { salon } from "./salon";
@@ -174,6 +175,13 @@ function buildDocuments(entity: LegalEntity): Record<LegalDocumentKey, LegalSect
                 "Esta web",
                 "Mantener abierta la sesión tras confirmar tu correo con el código, para no pedírtelo en cada reserva. Solo existe si has verificado tu correo",
                 "30 días",
+                "Técnica (no requiere consentimiento)",
+              ],
+              [
+                DEMO_NOTICE_COOKIE,
+                "Esta web",
+                "Recordar que ya has cerrado el aviso de web de demostración, para no mostrarlo en cada página. Solo existe si lo cierras",
+                "Hasta cerrar el navegador",
                 "Técnica (no requiere consentimiento)",
               ],
               [

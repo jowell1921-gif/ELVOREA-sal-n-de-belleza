@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { salon } from "@/content/salon";
 import { CONSENT_DECIDED_SCRIPT } from "@/modules/consent/consent";
+import { DEMO_NOTICE_CLOSED_SCRIPT } from "@/modules/demo/demo-notice";
 import { allowIndexing, siteUrl } from "@/lib/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { fraunces, hanken } from "@/lib/fonts";
@@ -46,8 +47,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={cn(fraunces.variable, hanken.variable)} suppressHydrationWarning>
       <head>
-        {/* Oculta el banner de cookies antes de pintar si ya hay decisión (E-031). */}
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_DECIDED_SCRIPT }} />
+        {/* Antes de pintar: oculta el banner de cookies si ya hay decisión (E-031) y la ventana de
+            demostración si ya se cerró en esta visita (E-033). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `${CONSENT_DECIDED_SCRIPT};${DEMO_NOTICE_CLOSED_SCRIPT}`,
+          }}
+        />
         {/* Sin JavaScript los botones del banner no funcionarían: no se muestra. */}
         <noscript>
           <style>{"[data-cookie-banner]{display:none}"}</style>

@@ -4,7 +4,7 @@ _Última actualización: 2026-12-15_
 
 ## Fase actual
 
-**Fase 10 — Preparación para producción**: en curso (plan aprobado; E-032). Hecho: Sentry, `vercel.json`, scripts de producción y guía `docs/despliegue.md`. Falta: cuentas y claves de producción, migrar Supabase, vista previa en Vercel y medida con PageSpeed Insights.
+**Fase 10 — Preparación para producción**: en curso (plan aprobado; E-032). Hecho: Sentry, `vercel.json`, scripts de producción, guía `docs/despliegue.md` (dominio elvorea.online), cuentas y variables de producción, base de Supabase migrada y con el contenido de partida, acceso del propietario al panel y primer despliegue en Vercel Pro (`elvorea-omega.vercel.app`, `check:deploy` sin fallos). Ventana de aviso de demostración al entrar (E-033). Falta: conectar el dominio, verificarlo en Resend, la tarea programada (P-001 a P-003), prueba real de reserva y medida con PageSpeed Insights.
 
 ## Fases cerradas
 

@@ -13,10 +13,7 @@ test.describe("Home", () => {
     await page.goto("/");
   });
 
-  test("avisa desde el primer momento de que es una demostración", async ({ page }) => {
-    const notice = page.getByRole("complementary", { name: "Aviso de proyecto de demostración" });
-    await expect(notice).toBeVisible();
-    await expect(notice).toContainText("no es un salón real");
+  test("el pie recuerda siempre que es una demostración", async ({ page }) => {
     await expect(page.getByRole("contentinfo")).toContainText("proyecto de demostración");
   });
 

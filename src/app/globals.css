@@ -153,8 +153,9 @@
     --focus-ring: var(--color-champagne);
   }
 
-  /* Con el menú móvil abierto, la página de fondo no se desplaza. */
-  html:has(dialog[open]) {
+  /* Con una ventana modal abierta (menú móvil, galería, cookies), la página de fondo no se
+     desplaza. Solo las modales: la ventana de demostración (E-033) no bloquea la página. */
+  html:has(dialog:modal) {
     overflow: hidden;
   }
 }
@@ -334,6 +335,11 @@
    * mensaje entra con un leve ascenso, los puntos de «escribiendo» laten y el botón respira un
    * halo dorado discreto para que se descubra sin molestar.
    */
+  /* Ventana de demostración (E-033): aparece desde arriba, como se abre el asistente. */
+  .demo-notice[open] {
+    transform-origin: top center;
+    animation: demo-notice-in 0.6s var(--ease-salon) 0.2s both;
+  }
   .advisor-panel {
     transform-origin: bottom left;
     animation: advisor-open 0.45s var(--ease-salon) both;
@@ -378,6 +384,13 @@
   }
 }
 
+@keyframes demo-notice-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 -12px;
+  }
+}
 @keyframes advisor-open {
   from {
     opacity: 0;
@@ -424,6 +437,10 @@
 
 /* Banner de cookies: oculto antes del primer pintado si ya hay decisión (E-031). */
 html[data-consent="decided"] [data-cookie-banner] {
+  display: none;
+}
+/* Ventana de demostración: oculta si ya se cerró en esta visita (E-033). */
+html[data-demo-notice="closed"] [data-demo-dialog] {
   display: none;
 }
 

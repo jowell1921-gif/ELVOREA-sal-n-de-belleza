@@ -443,6 +443,32 @@ Guía: `docs/despliegue.md`.
   cabeceras de seguridad, 404, panel, robots, API de la app, origen de la API y enlaces a
   `localhost`).
 
+- **Actualización (2026-12-16):** el propietario ya tiene el dominio **elvorea.online** y el proyecto va
+  en el equipo Pro de Vercel. D4 queda resuelto cuando Resend verifique el dominio; la guía
+  `docs/despliegue.md` está escrita para él. Primer despliegue: `elvorea-omega.vercel.app`,
+  `check:deploy` sin fallos.
+
+### E-033 · Aviso de demostración en una ventana al entrar
+
+- **Decisión:** la franja fija de la cabecera (E-002) se sustituye por una ventana pequeña que aparece
+  al entrar, con el lenguaje del sello del hero y del botón «Elvorea IA» (disco crema, aro champagne,
+  «E» en oro y el texto «DEMOSTRACIÓN · ELVOREA» girando). Se cierra con la X, con «Entendido» o con
+  Escape. El pie y los formularios siguen avisando siempre.
+- **Por qué así:** el propietario quería el aviso fuera de la cabecera y más visible al entrar.
+  - `<dialog open>` **no modal** y en el HTML estático: se pinta con la página, sin esperar al
+    JavaScript, no roba el foco ni bloquea la navegación, y los botones `method="dialog"` la
+    cierran incluso sin JavaScript.
+  - Al cerrarla, una **cookie de sesión** técnica (`elvorea_aviso_demo`, sin caducidad: dura hasta
+    cerrar el navegador) y un script del `<head>` la ocultan antes de pintar en el resto de la
+    visita, igual que el banner de cookies (E-031). En la próxima visita vuelve a avisar. Figura en
+    la política de cookies.
+- **Corrección asociada:** la regla que bloquea el desplazamiento de fondo pasa de
+  `html:has(dialog[open])` a `html:has(dialog:modal)`; con la primera, la ventana abierta dejaba la
+  página sin desplazamiento en todos los dispositivos.
+- **Pruebas:** `tests/e2e/demo-notice.spec.ts` (aparece, la página se desplaza, axe, X, «Entendido», Escape y que no vuelve
+  en otras páginas). El resto de pruebas E2E la dan por cerrada con esa cookie en
+  `playwright.config.ts`.
+
 ## Pendientes
 
 ### P-001 · Pausa de Supabase Free por inactividad

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import { getTestDatabaseUrl } from "./tests/db/test-database";
+import { DEMO_NOTICE_COOKIE } from "./src/modules/demo/demo-notice";
 import { E2E_OUTBOX_DIR } from "./tests/e2e/outbox";
 
 const PORT = 3200;
@@ -16,6 +17,23 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
+    // La ventana de demostración se da por cerrada (E-033) para que no tape la página en el resto
+    // de pruebas; tests/e2e/demo-notice.spec.ts la prueba sin esta cookie.
+    storageState: {
+      cookies: [
+        {
+          name: DEMO_NOTICE_COOKIE,
+          value: "closed",
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
   },
   // Tamaños representativos: móvil pequeño, tablet y escritorio.
   projects: [
