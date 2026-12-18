@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { legalEntity } from "@/content/legal";
 
 import { services, serviceCategories } from "@/content/catalog";
 import { professionals } from "@/content/team";
@@ -21,10 +22,10 @@ describe("datos iniciales (seed)", () => {
     expect(await prisma.professionalService.count()).toBe(links);
   });
 
-  it("configuran el salón con los datos legales pendientes (null), sin inventarlos", async () => {
+  it("configuran el salón con los datos legales del titular (src/content/legal.ts)", async () => {
     const settings = await prisma.salonSettings.findUniqueOrThrow({ where: { id: 1 } });
     expect(settings.timezone).toBe("Europe/Madrid");
-    expect(settings.legalTaxId).toBeNull();
+    expect(settings.legalTaxId).toBe(legalEntity.taxId);
   });
 
   it("no crean usuarios del panel, clientes ni citas", async () => {

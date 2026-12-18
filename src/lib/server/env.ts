@@ -50,6 +50,8 @@ const serverEnvSchema = z
     GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.5-flash-lite"),
     /** Llamadas diarias a Gemini como máximo (todas las personas juntas): protege la cuota gratuita. */
     GEMINI_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
+    /** Tarea programada diaria (E-034): Vercel la envía como «Authorization: Bearer …». */
+    CRON_SECRET: z.string().min(16, "Debe tener al menos 16 caracteres").optional(),
   })
   .superRefine((env, ctx) => {
     if (env.VERCEL_ENV !== "production") return;

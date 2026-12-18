@@ -109,13 +109,18 @@ ordenador.
 
 ## 7. Pendiente tras publicar
 
-- Datos legales del titular en el panel (Configuración): sin ellos, los textos legales muestran
-  «pendiente».
+- Datos legales del titular: completos desde el 2026-12-18 (E-034); se cambian en el panel
+  (Configuración).
+- **Tarea programada diaria** (E-034): añadir en Vercel la variable `CRON_SECRET` (solo
+  Production) con el valor de `.env.production.local` y volver a desplegar. En Vercel →
+  **Settings → Cron Jobs** aparece `/api/cron/daily` (04:00 UTC); con **Run** se lanza a mano y
+  en **Logs** se ve el resumen «mantenimiento diario».
 - Indexación (`NEXT_PUBLIC_ALLOW_INDEXING=true`) solo si la web pasa a tener datos reales.
 
 ## 8. Mantenimiento
 
-- **Supabase gratuito** pausa el proyecto tras 7 días sin actividad (D2): se reactiva desde su panel.
+- **Supabase gratuito** pausa el proyecto tras 7 días sin actividad (D2): la tarea diaria lo evita.
+  Si aun así se pausa, se reactiva desde su panel.
   El plan Pro (25 $/mes) no se pausa. El plan gratuito permite 2 proyectos activos; ahora se usa 1.
 - **Migraciones nuevas:** `npm run db:new-migration` en local y, tras probarlas,
   `npm run prod:db:deploy`.

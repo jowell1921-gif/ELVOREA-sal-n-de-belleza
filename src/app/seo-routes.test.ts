@@ -30,8 +30,8 @@ describe("sitemap.xml", () => {
     for (const route of getPendingRoutes()) expect(urls).not.toContain(route.href);
   });
 
-  it("excluye las páginas legales mientras falten datos del titular", () => {
-    expect(urls).not.toContain("/privacidad");
+  it("incluye las páginas legales cuando los datos del titular están completos", () => {
+    expect(urls).toContain("/privacidad");
   });
 });
 

@@ -1,10 +1,10 @@
 # ELVOREA — Estado del proyecto
 
-_Última actualización: 2026-12-15_
+_Última actualización: 2026-12-18_
 
 ## Fase actual
 
-**Fase 10 — Preparación para producción**: en curso (plan aprobado; E-032). Hecho: Sentry, `vercel.json`, scripts de producción, guía `docs/despliegue.md` (dominio elvorea.online), cuentas y variables de producción, base de Supabase migrada y con el contenido de partida, acceso del propietario al panel y primer despliegue en Vercel Pro (`elvorea-omega.vercel.app`, `check:deploy` sin fallos). Ventana de aviso de demostración al entrar (E-033). Falta: conectar el dominio, verificarlo en Resend, la tarea programada (P-001 a P-003), prueba real de reserva y medida con PageSpeed Insights.
+**Fases 0 a 10 cerradas.** La web está publicada en **https://elvorea.online** (Vercel Pro, región Dublín; Supabase en Irlanda). Siguiente: mantenimiento, beneficios del Beauty Club y app Flutter.
 
 ## Fases cerradas
 
@@ -18,6 +18,7 @@ _Última actualización: 2026-12-15_
 - **Fase 7** (aprobada el 2026-12-14): Beauty Advisor con Gemini (nivel gratuito) y modo básico, widget «Elvorea IA» y operaciones en `/api/v1` (E-029).
 - **Fase 8** (aprobada el 2026-12-15): panel administrativo completo (dashboard, clientes, servicios, profesionales, horarios, configuración y usuarios). La web pública lee de la base de datos. Decisión E-030.
 - **Fase 9** (aprobada el 2026-12-15): auditoría final (pruebas, seguridad, SEO, accesibilidad, responsive y rendimiento). Informe en `docs/fase-9-auditoria.md`. Decisión E-031.
+- **Fase 10** (cerrada el 2026-12-18): producción. Sentry, scripts de producción, guía `docs/despliegue.md`, base de Supabase migrada, despliegue en Vercel Pro con el dominio elvorea.online, ventana de aviso de demostración (E-033), tarea programada diaria y datos legales del titular (E-034). PageSpeed Insights sobre la web publicada: rendimiento 99 (dato del propietario). Informe en `docs/fase-10-cierre.md`. Decisiones E-032 a E-034.
 - **Fase 6** (aprobada el 2026-12-14): Beauty Challenge (E-024) y ajustes de diseño del propietario: fotos de la Home, tipografía Fraunces, logotipo en oro, sello giratorio, «Inicio», fusión de Barbería, hero «fila de espejos» provisional y óvalo dorado en los botones (E-025 a E-028).
 
 ## Fase 8: qué está hecho
@@ -153,30 +154,28 @@ _Última actualización: 2026-12-15_
 
 ## Problemas conocidos y limitaciones
 
-- **Correo:** sin `RESEND_API_KEY` los correos (también el código de acceso) solo se muestran en la consola. Sin dominio propio, Resend solo entrega a la dirección de la cuenta (E-005).
-- **Borrado automático de mensajes a los 12 meses:** manual por ahora; automático con la tarea programada de la Fase 10 (P-002).
-- **Pausa de Supabase Free:** pendiente (P-001, Fase 10). Con E-011 la web pública no se ve afectada; el contacto y el panel sí.
+- **Correo:** en producción, Resend con el dominio elvorea.online. En local, sin `RESEND_API_KEY` los correos (también el código de acceso) solo se muestran en la consola.
+- **Conservación de datos y pausa de Supabase:** resueltas con la tarea programada diaria (E-034), que necesita `CRON_SECRET` en Vercel.
 - **Imágenes:** todos los huecos tienen foto (E-022), todas en `public/images/gallery/`: 6 generadas con IA (`clienta-gafas-salon`, ahora en el mosaico y la galería, muestra logotipos de Nike y Apple, por decisión del propietario) y 9 de Pexels. Fotos de Pexels en alta definición (3200 px, E-023); las generadas con IA solo existen a 1456 px. Orden de fotos de la Home y titulares en Fraunces: E-025.
 - **Hero provisional (E-027):** «Entra como eres. Sal como quieras.» con tres espejos en arco; óvalo dorado al pasar el ratón por todos los botones.
 - **Marca y carta (E-026):** logotipo ELVOREA en oro pulido con reflejo animado; sello giratorio con la «E» en el hero; «Inicio» en la navegación; «Barbería» fusionada con Peluquería masculina (8 categorías). En una base de datos ya sembrada, `npm run db:seed` mueve los dos servicios de barba y borra la categoría vacía.
 - **Equipo:** sección y página retiradas (E-020); los profesionales siguen en la reserva.
-- **Datos legales del titular:** pendientes; se completan en «Configuración» del panel (E-030). Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
-- **Lighthouse (Fase 9):** accesibilidad 100 en todas las páginas; rendimiento entre 67 y 87 en este equipo (CPU calibrada), por debajo del objetivo de 90. Se volverá a medir con PageSpeed Insights sobre el despliegue real (Fase 10). Detalle en `docs/fase-9-auditoria.md`.
+- **Datos legales del titular:** completos (los de lowbitkode.com, E-034); se editan en «Configuración» del panel. Los textos legales conviene que los revise un profesional antes de usarlos en un negocio real.
+- **Rendimiento:** PageSpeed Insights sobre la web publicada, rendimiento 99 (Fase 10). En este equipo Lighthouse daba entre 67 y 87 por su CPU más lenta (`docs/fase-9-auditoria.md`).
 - **Beauty Advisor:** sin `GEMINI_API_KEY` responde en modo básico. El límite diario es por instancia si no hay Upstash (en producción se comparte con Upstash).
 - **Beauty Challenge:** las respuestas reutilizan fotos de otras secciones (D1); se pueden sustituir hueco a hueco (`challenge.*` en el registro de imágenes).
 - **Beneficios del Beauty Club:** todos en borrador hasta que el propietario los apruebe en el panel; mientras, la web dice «El salón está preparando los beneficios».
 - **Cambio de correo de la cuenta:** no se ofrece (el correo es la identidad, E-004); se pide al salón.
-- **Limpieza de códigos, sesiones caducadas y reservas antiguas:** pendiente de la tarea programada (P-003, Fase 10).
 - **Panel sin pruebas E2E con sesión:** en las pruebas el acceso de Supabase es ficticio, así que el E2E solo comprueba que las rutas del panel exigen sesión; la lógica del panel se prueba contra PostgreSQL real (`tests/db/admin.test.ts`).
 - **Fotos de la carta y del equipo:** se eligen del registro de imágenes; subir fotos nuevas desde el panel no está incluido (se añaden en `public/images/` y en `IMAGE_ASSETS.md`).
 - **Cambiar la hora de una cita:** se anula y se reserva otra (o se pide al salón); no hay reprogramación directa.
 - **Docker Desktop en Windows:** si deja de responder, cerrar sus procesos, ejecutar `wsl --shutdown` y volver a abrirlo.
-- **App móvil:** la app no usa captcha; la atestación (Play Integrity / App Attest) queda para la Fase 10. El token de la app no se renueva: a los 30 días se pide un código nuevo.
+- **App móvil:** la app no usa captcha; la atestación (Play Integrity / App Attest) queda para cuando se publique la app. El token de la app no se renueva: a los 30 días se pide un código nuevo.
 - **Git:** repositorio en GitHub (`jowell1921-gif/ELVOREA-sal-n-de-belleza`), rama `main`.
 
 ## Próximos pasos
 
-1. Fase 10: preparación para producción (despliegue, variables de entorno, migraciones, monitorización y medida de rendimiento con PageSpeed Insights).
+1. Añadir `CRON_SECRET` en Vercel (docs/despliegue.md, apartado 7) y comprobar la primera ejecución de la tarea diaria.
 2. Aprobar en el panel los beneficios del Beauty Club que se quieran publicar.
-3. Opcional antes de producción: claves de Upstash y Turnstile; dominio propio para que los correos lleguen a cualquier dirección.
+3. Prueba real de reserva con un correo ajeno y revisión de Sentry tras los primeros días.
 4. App Flutter (proyecto aparte) sobre `docs/api/openapi.json` y `docs/flutter/`.

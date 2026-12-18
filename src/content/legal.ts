@@ -3,8 +3,9 @@
  * los leen de aquí. Un valor null se muestra como «[Pendiente: …]» resaltado y, mientras falte
  * alguno, las páginas legales no se indexan.
  *
- * ELVOREA es una demo: el titular real de esta web es quien la publica (Lowbit Kode). No se
- * inventa ningún dato: se completan cuando el propietario los facilite.
+ * ELVOREA es una demo: el titular real de esta web es quien la publica (Lowbit Kode). Son los
+ * mismos datos que el aviso legal de lowbitkode.com, facilitados por el propietario (2026-12-18).
+ * En la web publicada se leen de «Configuración» del panel; esto es el respaldo y el valor inicial.
  */
 export type LegalEntity = {
   /** Nombre y apellidos (persona física) o razón social. */
@@ -18,20 +19,20 @@ export type LegalEntity = {
 };
 
 export const legalEntity: LegalEntity = {
-  holderName: null,
-  taxId: null,
-  postalAddress: null,
-  contactEmail: null,
+  holderName: "Joel Arturo Osorio Coto",
+  taxId: "60550633M",
+  postalAddress: "Calle de Albendiego 17, 4.º B, 28029 Madrid",
+  contactEmail: "hola@lowbitkode.com",
 };
 
 /** Fecha de la última actualización de los textos (se muestra en cada página legal). */
-export const LEGAL_UPDATED = "14 de diciembre de 2026";
+export const LEGAL_UPDATED = "18 de diciembre de 2026";
 
 /**
  * Versión de la política de privacidad. Se guarda con cada consentimiento (prueba del RGPD,
  * art. 7.1): cámbiala siempre que cambie el texto de la política.
  */
-export const PRIVACY_POLICY_VERSION = "2026-12-14.1";
+export const PRIVACY_POLICY_VERSION = "2026-12-18";
 
 export const PENDING_PATTERN = /\[Pendiente: [^\]]+\]/g;
 

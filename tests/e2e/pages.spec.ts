@@ -172,11 +172,25 @@ test.describe("Banner de cookies", () => {
 });
 
 test.describe("Legal y SEO", () => {
-  test("las páginas legales marcan los datos pendientes y no se indexan", async ({ page }) => {
+  test("el aviso legal identifica al titular sin datos pendientes y la demo no se indexa", async ({
+    page,
+  }) => {
     await decideCookies(page, false);
     await page.goto("/aviso-legal");
-    await expect(page.getByText("[Pendiente: nombre del titular]").first()).toBeVisible();
+    await expect(page.getByText("Joel Arturo Osorio Coto").first()).toBeVisible();
+    await expect(page.getByText(/\[Pendiente:/)).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("la tarea programada diaria rechaza peticiones sin el secreto de Vercel", async ({
+    request,
+  }) => {
+    const response = await request.get("/api/cron/daily");
+    expect(response.status()).toBe(401);
+    const forged = await request.get("/api/cron/daily", {
+      headers: { authorization: "Bearer inventado" },
+    });
+    expect(forged.status()).toBe(401);
   });
 
   test("la demo no se indexa: robots.txt bloquea el rastreo", async ({ request }) => {

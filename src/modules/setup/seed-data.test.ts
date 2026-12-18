@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { legalEntity } from "@/content/legal";
 
 import { services } from "@/content/catalog";
 import { salon } from "@/content/salon";
@@ -23,7 +24,7 @@ describe("datos iniciales de la base de datos", () => {
   it("refleja el catálogo completo sin duplicar datos", () => {
     const data = buildSeedData();
     expect(data.services).toHaveLength(services.length);
-    expect(data.settings.legalTaxId).toBeNull();
+    expect(data.settings.legalTaxId).toBe(legalEntity.taxId);
     const categorySlugs = new Set(data.categories.map((category) => category.slug));
     expect(data.services.every((service) => categorySlugs.has(service.categorySlug))).toBe(true);
   });

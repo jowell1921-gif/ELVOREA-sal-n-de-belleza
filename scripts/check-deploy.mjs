@@ -85,6 +85,14 @@ check(
   String(foreign.response.status),
 );
 
+// La tarea programada solo la puede lanzar Vercel (E-034).
+const cron = await get("/api/cron/daily");
+check(
+  "La tarea diaria exige el secreto",
+  cron.response.status === 401,
+  String(cron.response.status),
+);
+
 let failed = 0;
 for (const { name, ok, detail } of checks) {
   if (!ok) failed++;

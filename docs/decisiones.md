@@ -469,16 +469,38 @@ Guía: `docs/despliegue.md`.
   en otras páginas). El resto de pruebas E2E la dan por cerrada con esa cookie en
   `playwright.config.ts`.
 
+### E-034 · Tarea programada diaria y datos legales del titular (cierre de la Fase 10)
+
+- **Tarea diaria** (`/api/cron/daily`, Vercel Cron a las 04:00 UTC, incluido en el plan Pro). Resuelve
+  P-001 a P-003:
+  - sus consultas mantienen activo el proyecto de Supabase (el plan gratuito lo pausa tras 7 días
+    sin actividad);
+  - borra los mensajes de contacto de más de 12 meses (y sus consentimientos, en cascada);
+  - borra los códigos de acceso caducados hace más de un día y las sesiones caducadas;
+  - anonimiza (hasta 50 por día) a los clientes sin citas en los últimos 12 meses, reutilizando la
+    supresión de «Mi cuenta»: la cita queda para estadísticas, sin datos personales. No toca a los
+    miembros del Beauty Club, que se unieron de forma expresa y pueden salir cuando quieran.
+- **Seguridad:** solo responde con `Authorization: Bearer <CRON_SECRET>` (comparación en tiempo
+  constante); sin el secreto configurado no se ejecuta. `CRON_SECRET` es opcional en el esquema de
+  variables para no romper un despliegue que aún no lo tenga.
+- **Datos legales:** el propietario indica que el titular es el mismo que el de lowbitkode.com
+  (persona física). Van en `src/content/legal.ts` (respaldo y valor inicial) y se han escrito en la
+  base de producción sin sobrescribir nada editado en el panel. Al estar completos, las páginas
+  legales entran en el sitemap; la web sigue sin indexarse (`NEXT_PUBLIC_ALLOW_INDEXING=false`).
+  Nueva versión de la política de privacidad: 2026-12-18.
+
 ## Pendientes
 
-### P-001 · Pausa de Supabase Free por inactividad
+Resueltos en la Fase 10 (E-034): P-001, P-002 y P-003.
+
+### P-001 · Pausa de Supabase Free por inactividad (resuelto, E-034)
 
 - Propuesta: tarea programada diaria (Vercel Cron, incluido en el plan Hobby) que llama a `/api/health`, que hace una consulta real a la base de datos. Así el proyecto nunca acumula 7 días sin actividad. Se completa con una página de error elegante si la base no responde. Se implementa y verifica en la Fase 10, revisando antes las condiciones vigentes de Supabase y Vercel.
 
-### P-002 · Borrado automático de los mensajes de contacto a los 12 meses
+### P-002 · Borrado automático de los mensajes de contacto a los 12 meses (resuelto, E-034)
 
 - La política de privacidad fija 12 meses como máximo. Hoy el propietario puede borrarlos a mano desde el panel. El borrado automático se añadirá a la misma tarea programada de P-001 (Fase 10).
 
-### P-003 · Limpieza de códigos, sesiones caducadas y datos de reservas antiguos
+### P-003 · Limpieza de códigos, sesiones caducadas y datos de reservas antiguos (resuelto, E-034)
 
 - Los códigos y sesiones caducados ya no sirven (se comprueba la fecha), pero las filas quedan en la base. La política fija 12 meses desde la última cita para los datos de reserva (supresión o anonimización). Ambas limpiezas se añadirán a la tarea programada de P-001 (Fase 10).
